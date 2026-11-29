@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СКФ (креатинин + цистатин C) — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.input-with-unit {
+display: flex;
+flex-direction: column;
+gap: 4px;
+width: 100%;
+}
+.input-with-unit input[type="number"] {
+width: 100%;
+border-radius: 8px;
+border: 1.5px solid var(--border);
+}
+.unit-select {
+width: 100%;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+background: var(--info);
+color: var(--text);
+font-size: 0.78rem;
+font-weight: 600;
+font-family: inherit;
+padding: 6px 10px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+}
+.unit-select:hover { background: var(--accent-soft); }
+.unit-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+}
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>СКФ (креатинин + цистатин C)</h1>
+<p class="subtitle">Нефрология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= СКФ комбинированная ================= -->
+<div class="panel active" id="panel-gfr-combined">
+<h2>СКФ по креатинину и цистатину C</h2>
+<p class="desc">Комбинированное уравнение CKD-EPI 2021 — наиболее точная оценка СКФ</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="grid">
+<div class="field">
+<label>Возраст (лет)</label>
+<input
+type="number"
+id="gfrc-age"
+step="1"
+placeholder="Например, 58"
+data-min="18"
+data-max="120"
+>
+<div class="field-error" id="gfrc-age-error"></div>
+</div>
+<div class="field">
+<label>Пол</label>
+<select id="gfrc-sex">
+<option value="male">Мужской</option>
+<option value="female">Женский</option>
+</select>
+</div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="field">
+<label>Креатинин</label>
+<div class="input-with-unit">
+<input
+type="number"
+id="gfrc-scr"
+step="0.1"
+placeholder="Например, 90"
+data-min="10"
+data-max="2500"
+>
+<select class="unit-select" id="gfrc-scr-unit">
+<option value="umol" selected>мкмоль/л</option>
+<option value="mgdl">мг/дл</option>
+</select>
+</div>
+<div class="field-error" id="gfrc-scr-error"></div>
+<div class="hint">В российских лабораториях обычно мкмоль/л</div>
+</div>
+<div class="field">
+<label>Цистатин C (мг/л)</label>
+<input
+type="number"
+id="gfrc-cys"
+step="0.01"
+placeholder="Например, 1.10"
+data-min="0.2"
+data-max="15"
+>
+<div class="field-error" id="gfrc-cys-error"></div>
+<div class="hint">Референс примерно 0.6–1.0 мг/л</div>
+</div>
+</div>
+<div class="hint" style="margin-top:14px">Комбинированная формула уточняет СКФ, когда оценка по креатинину ненадёжна (низкая мышечная масса, ампутации, истощение, цирроз, крайние значения ИМТ, пожилой возраст) или даёт пограничные 45–59 мл/мин без маркеров повреждения почек.</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="gfrc-result" style="position: relative;">
+<span class="empty-msg">Введите возраст, пол, креатинин и цистатин C</span>
+</div>
+<div class="mini-scale" id="gfrc-scale" style="display:none"></div>
+</div>
+</div>
+<details class="note">
+<summary>О формуле и стадиях ХБП</summary>
+<div class="note-content">
+<p><strong>Формула:</strong> CKD-EPI 2021 cr-cys: 135 × min(Scr/κ,1)^α × max(Scr/κ,1)^−0.544 × min(Scys/0.8,1)^−0.323 × max(Scys/0.8,1)^−0.778 × 0.9961^возраст × 0.963 (женщины). Без расового коэффициента.</p>
+<p><strong>Стадии (KDIGO):</strong> G1 ≥90 · G2 60–89 · G3a 45–59 · G3b 30–44 · G4 15–29 · G5 &lt;15 мл/мин/1.73м².</p>
+<p><strong>Когда применять:</strong> подтверждение СКФ по KDIGO при eGFRcr 45–59 без маркеров повреждения; ненадёжный креатинин (мышечная масса, ампутации, цирроз, истощение); пограничные решения о дозировании препаратов.</p>
+<p><strong>Важно:</strong> уравнение для взрослых (≥18 лет). При остром повреждении почек расчётные формулы не отражают реальную СКФ.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+// Очистка сводки
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['gfr-combined'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+} catch (e) {
+alert('Не удалось скопировать');
+}
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+}).catch(function () {
+fallbackCopy(text, btn);
+});
+} else {
+fallbackCopy(text, btn);
+}
+});
+}
+
+// Мини-шкала
+function renderScale(value) {
+var el = document.getElementById('gfrc-scale');
+if (!el) return;
+MedCore.renderMiniScale(el, value, 0, 150, [
+{ until: 30, class: 'danger' },
+{ until: 60, class: 'warn' },
+{ until: 150, class: 'ok' }
+], 'Ваша СКФ (cr+cys): <strong>' + value + '</strong> мл/мин/1.73м² · шкала 0–150');
+}
+
+// Основной расчёт
+function calcGFRc() {
+var age = MedCore.num('gfrc-age');
+var sex = document.getElementById('gfrc-sex').value;
+var scrRaw = MedCore.num('gfrc-scr');
+var cys = MedCore.num('gfrc-cys');
+var unit = document.getElementById('gfrc-scr-unit').value;
+var el = document.getElementById('gfrc-result');
+
+if (!age || !scrRaw || !cys) {
+MedCore.showEmpty(el, 'Введите возраст, пол, креатинин и цистатин C');
+var s0 = document.getElementById('gfrc-scale');
+if (s0) s0.style.display = 'none';
+clearSummary();
+return;
+}
+
+var scr = (unit === 'umol') ? scrRaw / 88.4 : scrRaw;
+
+if (scr < 0.1 || scr > 30 || cys < 0.2 || cys > 15) {
+MedCore.showEmpty(el, 'Проверьте значения и единицы: креатинин или цистатин C вне допустимого диапазона');
+var s1 = document.getElementById('gfrc-scale');
+if (s1) s1.style.display = 'none';
+clearSummary();
+return;
+}
+
+// CKD-EPI 2021 creatinine-cystatin C
+var k = (sex === 'female') ? 0.7 : 0.9;
+var alpha = (sex === 'female') ? -0.241 : -0.144;
+var egfr = 135 *
+Math.pow(Math.min(scr / k, 1), alpha) *
+Math.pow(Math.max(scr / k, 1), -0.544) *
+Math.pow(Math.min(cys / 0.8, 1), -0.323) *
+Math.pow(Math.max(cys / 0.8, 1), -0.778) *
+Math.pow(0.9961, age) *
+(sex === 'female' ? 0.963 : 1);
+egfr = Math.round(egfr);
+
+var stage, cls;
+if (egfr >= 90) { stage = 'G1 — нормальная или высокая'; cls = 'ok'; }
+else if (egfr >= 60) { stage = 'G2 — умеренно сниженная'; cls = 'ok'; }
+else if (egfr >= 45) { stage = 'G3a — умеренно сниженная'; cls = 'warn'; }
+else if (egfr >= 30) { stage = 'G3b — умеренно-выраженное снижение'; cls = 'warn'; }
+else if (egfr >= 15) { stage = 'G4 — выраженное снижение'; cls = 'danger'; }
+else { stage = 'G5 — почечная недостаточность'; cls = 'danger'; }
+
+var scrDisplay = (unit === 'umol') ? scrRaw + ' мкмоль/л' : scrRaw + ' мг/дл';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="gfrc-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + egfr + '<span class="unit"> мл/мин/1.73м²</span></div>' +
+'<div class="ref">' + stage + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">CKD-EPI 2021 (креатинин + цистатин C) · Креатинин ' + scrDisplay + ' · Цистатин C ' + cys + ' мг/л · Возраст ' + age + ' · Пол ' + (sex === 'female' ? 'женский' : 'мужской') + '</div>';
+
+renderScale(egfr);
+
+// Кнопка копирования
+var copyText = 'СКФ (CKD-EPI 2021, креатинин + цистатин C): ' + egfr + ' мл/мин/1.73м² — ' + stage + '\n' +
+'Креатинин: ' + scrDisplay + ', цистатин C: ' + cys + ' мг/л, возраст: ' + age + ', пол: ' + (sex === 'female' ? 'женский' : 'мужской') + '.';
+setupCopyButton(document.getElementById('gfrc-copy-btn'), copyText);
+
+// Сохранение в сводку
+if (window.MedCore && window.MedCore.saveToSummary) {
+MedCore.saveToSummary('gfr-combined', 'СКФ (креатинин + цистатин C)', egfr + ' мл/мин/1.73м² — ' + stage, '', cls);
+}
+}
+
+// Обработчики
+MedCore.bindCalc(['gfrc-age', 'gfrc-scr', 'gfrc-cys'], calcGFRc);
+document.getElementById('gfrc-sex').addEventListener('change', calcGFRc);
+document.getElementById('gfrc-scr-unit').addEventListener('change', calcGFRc);
+
+calcGFRc();
+MedCore.init();
+});
+</script>
+</body>
+</html>
