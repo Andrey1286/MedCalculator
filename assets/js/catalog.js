@@ -29,6 +29,7 @@ var CATALOG = [
   // Нефрология
   { id: 'ckd', title: 'СКФ (креатинин)', description: 'CKD-EPI 2021 · Кокрофт-Голт', category: 'Нефрология', file: 'calculators/nephrology/gfr-creatinine.html', comingSoon: false, tags: 'скф креатинин почки хбп ckd-epi коккрофт голт клиренс gfr creatinine kidney renal function ckdepi cockcroft-gault' },
   { id: 'ckd-cys', title: 'СКФ (цистатин C)', description: 'CKD-EPI 2012 по цистатину C', category: 'Нефрология', file: 'calculators/nephrology/gfr-cystatin.html', comingSoon: false, tags: 'скф цистатин c почки хбп cystatin c gfr kidney renal function' },
+  { id: 'gfr-combined', title: 'СКФ (креатинин + цистатин C)', description: 'CKD-EPI 2021 по двум маркерам — наиболее точная оценка', category: 'Нефрология', file: 'calculators/nephrology/gfr-combined.html', comingSoon: false, tags: 'скф креатинин цистатин c комбинация комбинированная почки хбп ckd-epi точность подтверждение пограничная мышечная масса gfr creatinine cystatin combined kidney ckdepi confirmation' },
 
   // Гепатология
   { id: 'fib4', title: 'FIB-4', description: 'Неинвазивный индекс фиброза печени', category: 'Гепатология', file: 'calculators/hepatology/fib4.html', comingSoon: false, tags: 'фиброз печень масжбп нажбп аст алт тромбоциты steatosis nafld masld liver fibrosis hepatitis цирроз cirrhosis' },
