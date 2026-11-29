@@ -2,6 +2,33 @@
   var SUMMARY_KEY = 'medcalc-summary';
   var THEME_KEY = 'medcalc-theme';
 
+  // ====== Иконки темы (SVG) ======
+  var THEME_ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="#f2a33c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"></circle><line x1="12" y1="2.6" x2="12" y2="4.6"></line><line x1="12" y1="19.4" x2="12" y2="21.4"></line><line x1="2.6" y1="12" x2="4.6" y2="12"></line><line x1="19.4" y1="12" x2="21.4" y2="12"></line><line x1="5.4" y1="5.4" x2="6.8" y2="6.8"></line><line x1="17.2" y1="17.2" x2="18.6" y2="18.6"></line><line x1="5.4" y1="18.6" x2="6.8" y2="17.2"></line><line x1="17.2" y1="6.8" x2="18.6" y2="5.4"></line></svg>';
+  var THEME_ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="#64b5f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path><circle cx="17.5" cy="5.5" r="1.2" fill="#64b5f6" stroke="none"></circle></svg>';
+
+  // ====== Стили переключателя темы (для страниц калькуляторов) ======
+  function injectThemeSwitchStyles() {
+    if (document.getElementById('theme-switch-styles')) return;
+    var style = document.createElement('style');
+    style.id = 'theme-switch-styles';
+    style.textContent = `
+      .theme-switch { display: flex; gap: 8px; align-items: center; }
+      .theme-btn {
+        width: 40px; height: 40px; border-radius: 50%;
+        border: none; cursor: pointer; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: transform .18s, box-shadow .18s, opacity .18s;
+        opacity: .8;
+      }
+      .theme-btn:hover { transform: scale(1.08); opacity: 1; }
+      .theme-btn svg { width: 22px; height: 22px; display: block; }
+      .theme-btn[data-theme="light"] { background: #dce4f0; }
+      .theme-btn[data-theme="dark"] { background: #323e52; }
+      .theme-btn.active { opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
+    `;
+    document.head.appendChild(style);
+  }
+
   // ====== Работа со сводкой ======
   function saveToSummary(id, title, value, unit, cls) {
     if (!value || value === '') return;
@@ -62,6 +89,9 @@
 
       if (value !== undefined && value !== null && value !== '' && value !== '—') {
         var fullValue = String(value) + (unit ? ' ' + unit : '');
+        if (tagText && tagText !== '') {
+          fullValue += ' — ' + tagText;
+        }
         saveToSummary(panelId, title, fullValue, '', tagCls);
       }
     };
@@ -104,6 +134,8 @@
 
   // ====== ТЁМНАЯ ТЕМА ======
   function initTheme() {
+    injectThemeSwitchStyles();
+
     var savedTheme = localStorage.getItem(THEME_KEY) || 'light';
     applyTheme(savedTheme);
 
@@ -113,8 +145,8 @@
     var switcher = document.createElement('div');
     switcher.className = 'theme-switch';
     switcher.innerHTML =
-      '<button type="button" class="theme-btn" data-theme="light" title="Светлая тема">☀️</button>' +
-      '<button type="button" class="theme-btn" data-theme="dark" title="Тёмная тема">🌙</button>';
+      '<button type="button" class="theme-btn" data-theme="light" title="Светлая тема">' + THEME_ICON_SUN + '</button>' +
+      '<button type="button" class="theme-btn" data-theme="dark" title="Тёмная тема">' + THEME_ICON_MOON + '</button>';
 
     switcher.querySelectorAll('.theme-btn').forEach(function (btn) {
       if (btn.dataset.theme === savedTheme) btn.classList.add('active');
