@@ -28,6 +28,22 @@ transition: border-color .18s, box-shadow .18s; font-family: inherit;
 box-sizing: border-box; min-width: 0;
 }
 .search-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.help-panel { margin-bottom: 24px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
+.help-header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; cursor: pointer; user-select: none; transition: background .18s; list-style: none; }
+.help-header::-webkit-details-marker { display: none; }
+.help-header:hover { background: var(--info); }
+.help-icon { font-size: 1.15rem; }
+.help-title { font-size: 1.05rem; font-weight: 700; color: var(--accent); flex: 1; }
+.help-arrow { width: 22px; height: 22px; transition: transform .25s ease; color: var(--muted); flex-shrink: 0; }
+.help-panel[open] .help-arrow { transform: rotate(180deg); }
+.help-content { padding: 6px 18px 18px; border-top: 1px solid var(--border); }
+.help-block { margin-top: 16px; }
+.help-block:first-child { margin-top: 12px; }
+.help-block-title { font-weight: 700; color: var(--text); font-size: .95rem; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+.help-block-title .ico { font-size: 1.05rem; }
+.help-text { font-size: .9rem; color: var(--muted); line-height: 1.55; margin: 0; }
+.help-text b { color: var(--text); }
+.help-tip { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 10px 13px; border-radius: 0 8px 8px 0; margin-top: 18px; font-size: .88rem; color: var(--text); line-height: 1.5; }
 .no-results { text-align: center; padding: 40px 16px; color: var(--muted); font-style: italic; display: none; }
 .category-section { margin-bottom: 16px; }
 .category-header {
@@ -145,6 +161,48 @@ display: block; margin-top: 20px; font-size: 10pt; color: #666; text-align: righ
 </div>
 <input type="text" class="search-input" id="searchInput" placeholder="Поиск по названию, органам, маркерам...">
 </div>
+<details class="help-panel" id="helpPanel">
+<summary class="help-header">
+<span class="help-icon">💡</span>
+<span class="help-title">Инструкция по использованию сервиса</span>
+<svg class="help-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+</summary>
+<div class="help-content">
+<div class="help-block">
+<div class="help-block-title"><span class="ico">🔢</span> Калькуляторы</div>
+<p class="help-text">Все инструменты сгруппированы по категориям ниже. Нажмите на категорию, чтобы раскрыть список, и выберите нужный калькулятор — он откроется в новой вкладке. Результат автоматически попадёт в сводку.</p>
+</div>
+<div class="help-block">
+<div class="help-block-title"><span class="ico">📋</span> Сводка по пациенту</div>
+<p class="help-text">Результаты всех калькуляторов собираются в единую сводку на этой странице. Здесь удобно видеть картину по пациенту за один приём — без необходимости держать открытыми десятки вкладок.</p>
+</div>
+<div class="help-block">
+<div class="help-block-title"><span class="ico">🔍</span> Поиск</div>
+<p class="help-text">Достаточно ввести <b>часть слова</b>: например, «диаб» покажет все калькуляторы, связанные с диабетом. Можно ввести несколько слов через пробел — порядок не важен.</p>
+</div>
+<div class="help-block">
+<div class="help-block-title"><span class="ico">📑</span> Копирование и печать</div>
+<p class="help-text">В каждом калькуляторе есть кнопка копирования результата (📋). На этой странице можно скопировать <b>всю сводку целиком</b> или распечатать её / сохранить как PDF через кнопку «Печать / PDF».</p>
+</div>
+<div class="help-block">
+<div class="help-block-title"><span class="ico">🆕</span> Новый пациент</div>
+<p class="help-text">Кнопка «Новый пациент» очищает сводку и все введённые поля. Используйте её перед приёмом следующего пациента, чтобы начать с чистого листа.</p>
+</div>
+<div class="help-block">
+<div class="help-block-title"><span class="ico">🔬</span> Распознавание анализов</div>
+<p class="help-text">Кнопка «Распознавание» в шапке позволяет загрузить фото или файл анализа — сервис извлечёт значения и поможет подставить их в калькуляторы, избавляя от ручного ввода.</p>
+</div>
+<div class="help-block">
+<div class="help-block-title"><span class="ico">🌙</span> Темы оформления</div>
+<p class="help-text">В шапке можно переключить светлую и тёмную тему. Выбранный вариант запоминается и будет применён при следующем визите.</p>
+</div>
+<div class="help-block">
+<div class="help-block-title"><span class="ico">🔒</span> Конфиденциальность</div>
+<p class="help-text">Сервис работает локально в вашем браузере. Данные сводки <b>не передаются на сервер</b> и не покидают ваше устройство.</p>
+</div>
+<div class="help-tip">💡 <b>Совет:</b> выберите калькулятор через поиск или категорию, заполните данные — результат появится в сводке автоматически. Между пациентами переключайтесь кнопкой «Новый пациент».</div>
+</div>
+</details>
 <div class="summary-panel" id="summaryPanel">
 <div class="summary-header">
 <h2 class="summary-title">Сводка по пациенту</h2>
