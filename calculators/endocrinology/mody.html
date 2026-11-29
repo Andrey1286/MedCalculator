@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Риск MODY — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.qtitle {
+font-weight: 700;
+margin: 16px 0 8px;
+font-size: .92rem;
+color: var(--text);
+}
+.qtitle:first-child {
+margin-top: 0;
+}
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+}
+.checks {
+display: grid;
+gap: 8px;
+}
+.check {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 14px;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+user-select: none;
+font-size: .88rem;
+}
+.check:hover {
+border-color: var(--accent);
+background: var(--info);
+}
+.check input {
+display: none;
+}
+.check .box {
+width: 20px;
+height: 20px;
+border: 2px solid var(--border);
+border-radius: 5px;
+flex-shrink: 0;
+display: grid;
+place-items: center;
+transition: all .18s;
+position: relative;
+}
+.check .box::after {
+content: '';
+width: 10px;
+height: 6px;
+border-left: 2.5px solid #fff;
+border-bottom: 2.5px solid #fff;
+transform: rotate(-45deg) scale(0);
+transition: transform .18s;
+margin-top: -3px;
+}
+.check input:checked + .box {
+background: var(--accent);
+border-color: var(--accent);
+}
+.check input:checked + .box::after {
+transform: rotate(-45deg) scale(1);
+}
+.check input:checked ~ .lbl {
+font-weight: 600;
+color: var(--text);
+}
+.check .lbl {
+color: var(--muted);
+transition: color .18s;
+}
+.conditional-block {
+margin-top: 12px;
+padding: 12px;
+background: var(--info);
+border-radius: 8px;
+border: 1px solid var(--border);
+}
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 16px;
+}
+.btn {
+flex: 1 1 200px;
+padding: 12px 16px;
+font-size: .95rem;
+font-weight: 600;
+border-radius: 10px;
+border: 1.5px solid transparent;
+cursor: pointer;
+transition: background .18s, transform .1s, box-shadow .18s;
+}
+.btn:active {
+transform: scale(.98);
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+.btn-primary:hover {
+box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.btn-secondary {
+background: var(--card);
+color: var(--text);
+border-color: var(--border);
+}
+.btn-secondary:hover {
+background: var(--info);
+}
+.banner {
+padding: 12px 14px;
+border-radius: 10px;
+margin-top: 12px;
+font-size: .9rem;
+}
+.banner.ok {
+background: var(--ok-bg);
+color: var(--ok);
+border-left: 4px solid var(--ok);
+}
+.banner.warn {
+background: var(--warn-bg);
+color: var(--warn);
+border-left: 4px solid var(--warn);
+}
+.banner.danger {
+background: var(--danger-bg);
+color: var(--danger);
+border-left: 4px solid var(--danger);
+}
+.banner.info {
+background: var(--info);
+color: var(--muted);
+border-left: 4px solid var(--border);
+}
+.reasons-list {
+margin: 8px 0;
+padding-left: 20px;
+font-size: .88rem;
+}
+.reasons-list li {
+margin-bottom: 4px;
+}
+.type-hint {
+margin-top: 10px;
+padding: 10px 12px;
+border-radius: 8px;
+background: var(--card);
+border: 1px solid var(--border);
+font-size: .85rem;
+line-height: 1.5;
+}
+.type-hint b {
+color: var(--accent);
+}
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>Риск MODY</h1>
+<p class="subtitle">Эндокринология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= Риск MODY ================= -->
+<div class="panel active panel-wide-result" id="panel-mody">
+<h2>Вероятность MODY-диабета</h2>
+<p class="desc">Оценка клинической вероятности моногенного сахарного диабета (MODY) и подсказки по типам</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">1. Возраст манифестации диабета</div>
+<div class="grid">
+<div class="field">
+<label>Возраст постановки диагноза (лет)</label>
+<input
+type="number"
+id="mody-age"
+step="1"
+placeholder="Например, 22"
+data-min="0"
+data-max="120"
+>
+<div class="field-error" id="mody-age-error"></div>
+<div class="hint">MODY чаще манифестирует до 25 лет, но диагностируется и у взрослых</div>
+</div>
+</div>
+
+<div class="qtitle">2. Семейный анамнез</div>
+<div class="grid">
+<div class="field">
+<label>Поколений с диабетом в семье</label>
+<select id="mody-generations">
+<option value="0">Нет семейного анамнеза</option>
+<option value="1">1 поколение (только пациент)</option>
+<option value="2">2 поколения (например, пациент + родитель)</option>
+<option value="3">3 и более поколений</option>
+</select>
+</div>
+</div>
+<label class="check" style="margin-top:10px"><input type="checkbox" id="mody-autdom"><span class="box"></span><span class="lbl">Аутосомно-доминантный тип наследования (вертикальная передача, без «пропусков» поколений)</span></label>
+
+<div class="qtitle">3. Маркеры аутоиммунности и функция β-клеток</div>
+<div class="grid">
+<div class="field">
+<label>Аутоантитела (GAD, IA-2, ZnT8, IAA)</label>
+<select id="mody-ab">
+<option value="unknown">Не исследованы</option>
+<option value="negative">Отрицательные</option>
+<option value="positive">Положительные</option>
+</select>
+<div class="hint">Отрицательные антитела — важный критерий исключения СД 1 типа</div>
+</div>
+<div class="field">
+<label>С-пептид</label>
+<select id="mody-cpep">
+<option value="unknown">Не исследован</option>
+<option value="preserved">Сохранён или повышен (норма/выше)</option>
+<option value="low">Снижен</option>
+</select>
+<div class="hint">Через ≥3 года от манифестации: С-пептид >0.6 нмоль/л — аргумент против СД 1</div>
+</div>
+</div>
+
+<div class="qtitle">4. Фенотип</div>
+<div class="grid">
+<div class="field">
+<label>ИМТ (кг/м²)</label>
+<input
+type="number"
+id="mody-bmi"
+step="0.1"
+placeholder="Например, 22"
+data-min="10"
+data-max="80"
+>
+<div class="field-error" id="mody-bmi-error"></div>
+</div>
+</div>
+<label class="check" style="margin-top:10px"><input type="checkbox" id="mody-noir"><span class="box"></span><span class="lbl">Нет клинических признаков инсулинорезистентности (нет acanthosis nigricans, нет выраженного абдоминального ожирения)</span></label>
+
+<div class="qtitle">5. Особенности, указывающие на конкретный тип MODY</div>
+<div class="checks">
+<label class="check"><input type="checkbox" id="mody-stablefg"><span class="box"></span><span class="lbl">Стабильно мягкая тощаковая гипергликемия (5.5–8.0 ммоль/л) годами, HbA1c 5.6–7.3%, без микрососудистых осложнений (признак MODY 2 / GCK)</span></label>
+<label class="check"><input type="checkbox" id="mody-glucosuria"><span class="box"></span><span class="lbl">Глюкозурия при гликемии &lt;10 ммоль/л (низкий почечный порог глюкозы — признак MODY 3 / HNF1A)</span></label>
+<label class="check"><input type="checkbox" id="mody-su"><span class="box"></span><span class="lbl">Отличная чувствительность к сульфонилмочевине (признак MODY 1 / HNF4A и MODY 3 / HNF1A)</span></label>
+<label class="check"><input type="checkbox" id="mody-macro"><span class="box"></span><span class="lbl">Макросомия при рождении (&gt;4 кг) у пациента или у потомства, эпизоды неонатальной гипогликемии (признак MODY 1 / HNF4A)</span></label>
+</div>
+
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="mody-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="mody-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="mody-result" style="position: relative;">
+<span class="empty-msg">Введите клинические данные и нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О MODY и интерпретации</summary>
+<div class="note-content">
+<p><strong>MODY (Maturity-Onset Diabetes of the Young)</strong> — группа моногенных форм сахарного диабета с аутосомно-доминантным наследованием. Основные типы:</p>
+<p><strong>MODY 2 (GCK):</strong> «наиболее мягкий» — стабильная лёгкая тощаковая гипергликемия 5.5–8.0 ммоль/л, HbA1c 5.6–7.3%, редкие микрососудистые осложнения, обычно не требует сахароснижающей терапии.</p>
+<p><strong>MODY 3 (HNF1A):</strong> наиболее частый в Европе. Прогрессирующая гипергликемия, высокий риск осложнений при отсутствии лечения, низкий почечный порог глюкозы, исключительная чувствительность к сульфонилмочевине (стартовая доза меньше обычной, высокий риск гипогликемий).</p>
+<p><strong>MODY 1 (HNF4A):</strong> похож на MODY 3 + макросомия плода и неонатальная гипогликемия в анамнезе, также чувствителен к сульфонилмочевине.</p>
+<p><strong>Когда заподозрить:</strong> диабет у пациента &lt;25 лет + аутосомно-доминантный анамнез (≥2 поколения) + отсутствие аутоантител + сохранённый С-пептид + отсутствие ожирения и ИР.</p>
+<p><strong>Зачем диагностировать:</strong> правильное типирование меняет тактику. Например, пациенты с MODY 3/HNF1A ошибочно получают инсулин, хотя хорошо контролируются малыми дозами сульфонилмочевины; MODY 2/GCK обычно не требует лечения вообще.</p>
+<p><strong>Важно:</strong> калькулятор оценивает клиническую вероятность. Окончательный диагноз устанавливается только по результатам генетического тестирования (панель MODY-генов или экзомное секвенирование).</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+// Стилизация чекбоксов
+document.querySelectorAll('.check input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+inp.closest('.check').classList.toggle('checked', inp.checked);
+});
+});
+
+// Очистка сводки
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['mody'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+} catch (e) {
+alert('Не удалось скопировать');
+}
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+}).catch(function () {
+fallbackCopy(text, btn);
+});
+} else {
+fallbackCopy(text, btn);
+}
+});
+}
+
+// Основной расчёт
+function calcMODY() {
+var age = MedCore.num('mody-age');
+var generations = parseInt(document.getElementById('mody-generations').value);
+var autdom = document.getElementById('mody-autdom').checked;
+var ab = document.getElementById('mody-ab').value;
+var cpep = document.getElementById('mody-cpep').value;
+var bmi = MedCore.num('mody-bmi');
+var noir = document.getElementById('mody-noir').checked;
+var stablefg = document.getElementById('mody-stablefg').checked;
+var glucosuria = document.getElementById('mody-glucosuria').checked;
+var su = document.getElementById('mody-su').checked;
+var macro = document.getElementById('mody-macro').checked;
+
+var el = document.getElementById('mody-result');
+
+if (!age || age < 0 || age > 120) {
+MedCore.showEmpty(el, 'Введите возраст манифестации диабета (0–120 лет)');
+clearSummary();
+return;
+}
+
+var score = 0;
+var reasons = [];
+var warnings = [];
+
+// 1. Возраст манифестации
+if (age < 25) {
+score += 3;
+reasons.push('Возраст манифестации <25 лет — классический критерий MODY (+3)');
+} else if (age <= 35) {
+score += 1;
+reasons.push('Возраст манифестации 25–35 лет — допустимо для MODY, но менее типично (+1)');
+} else {
+reasons.push('Возраст манифестации >35 лет — нетипично для MODY (0)');
+}
+
+// 2. Семейный анамнез
+if (autdom && generations >= 2) {
+score += 3;
+reasons.push('Аутосомно-доминантный анамнез в ≥2 поколениях — ключевой критерий MODY (+3)');
+} else if (generations >= 2) {
+score += 2;
+reasons.push('Диабет в ≥2 поколениях (без явного аутосомно-доминантного типа) — аргумент за (+2)');
+} else if (generations === 1) {
+score += 0;
+reasons.push('Только пациент с диабетом — семейный анамнез не поддерживает MODY (0)');
+} else {
+score += 0;
+reasons.push('Нет семейного анамнеза диабета — не типично для MODY (0)');
+}
+
+// 3. Аутоантитела
+if (ab === 'negative') {
+score += 2;
+reasons.push('Аутоантитела отрицательные — исключён аутоиммунный СД 1 типа (+2)');
+} else if (ab === 'positive') {
+score -= 3;
+warnings.push('Положительные аутоантитела — аргумент против MODY, вероятен СД 1 типа (−3)');
+reasons.push('Аутоантитела положительные — аргумент против MODY (−3)');
+} else {
+reasons.push('Аутоантитела не исследованы — рекомендуется исследование GAD, IA-2, ZnT8, IAA');
+}
+
+// 4. С-пептид
+if (cpep === 'preserved') {
+score += 2;
+reasons.push('С-пептид сохранён — функционирующие β-клетки, аргумент против СД 1 типа (+2)');
+} else if (cpep === 'low') {
+score -= 2;
+warnings.push('С-пептид снижен — вероятно истощение β-клеток, больше похоже на СД 1 типа (−2)');
+reasons.push('С-пептид снижен — аргумент против MODY (−2)');
+} else {
+reasons.push('С-пептид не исследован — рекомендуется определить натощак (особенно если прошло ≥3 года от манифестации)');
+}
+
+// 5. ИМТ
+if (!isNaN(bmi)) {
+if (bmi < 25) {
+score += 1;
+reasons.push('ИМТ <25 кг/м² — нет ожирения, аргумент за MODY (+1)');
+} else if (bmi >= 30) {
+reasons.push('ИМТ ≥30 кг/м² — ожирение, более типично для СД 2 типа (0)');
+} else {
+reasons.push('ИМТ 25–29.9 кг/м² — избыточная масса, возможна маскировка MODY');
+}
+} else {
+reasons.push('ИМТ не указан');
+}
+
+// 6. Инсулинорезистентность
+if (noir) {
+score += 1;
+reasons.push('Нет признаков инсулинорезистентности — аргумент за MODY (+1)');
+} else {
+reasons.push('Признаки ИР не исключены — может указывать на СД 2 типа');
+}
+
+// Итоговая вероятность
+var level, cls, verdict, advice;
+if (score >= 8) {
+level = 'Высокая';
+cls = 'danger';
+verdict = 'Высокая вероятность MODY';
+advice = 'Показано генетическое тестирование: панель генов MODY (GCK, HNF1A, HNF4A, HNF1B, IPF1, NEUROD1 и др.) или экзомное/полногеномное секвенирование. До получения результата — не менять тактику радикально; при подозрении на MODY 3/HNF1A и MODY 1/HNF4A рассмотреть перевод на сульфонилмочевину малыми дозами.';
+} else if (score >= 5) {
+level = 'Умеренная';
+cls = 'warn';
+verdict = 'Умеренная вероятность MODY';
+advice = 'Рекомендуется дообследование: аутоантитела (GAD, IA-2, ZnT8, IAA) + С-пептид натощак. При подтверждении клинической картины — генетическое тестирование. Исключить LADA у взрослых пациентов.';
+} else {
+level = 'Низкая';
+cls = 'ok';
+verdict = 'Низкая вероятность MODY';
+advice = 'Клиническая картина более характерна для СД 1, СД 2 или LADA-диабета. Тактика — по стандартным протоколам соответствующего типа.';
+}
+
+// Подсказки по типам MODY
+var typeHints = [];
+if (stablefg) {
+typeHints.push('<b>MODY 2 (GCK):</b> стабильная лёгкая тощаковая гипергликемия 5.5–8.0 ммоль/л, HbA1c 5.6–7.3%, редкие осложнения. Обычно не требует сахароснижающей терапии, только наблюдение.');
+}
+if (glucosuria || su) {
+typeHints.push('<b>MODY 3 (HNF1A):</b> прогрессирующая гипергликемия, глюкозурия при нормальных/умеренно повышенных сахарах крови, исключительная чувствительность к сульфонилмочевине. Избегать метформина как монотерапии — менее эффективен.');
+}
+if (macro || (su && !glucosuria)) {
+typeHints.push('<b>MODY 1 (HNF4A):</b> макросомия при рождении и/или неонатальная гипогликемия в анамнезе. Чувствительность к сульфонилмочевине. Высокий риск макросомии у потомства — требует внимания при ведении беременности.');
+}
+
+var typeHintsHtml = '';
+if (typeHints.length > 0) {
+typeHintsHtml = '<div class="type-hint"><b>Возможные типы MODY по фенотипу:</b><br>' +
+typeHints.map(function (h) { return '• ' + h; }).join('<br>') + '</div>';
+}
+
+var reasonsHtml = '<ul class="reasons-list">';
+reasons.forEach(function (r) {
+reasonsHtml += '<li>' + r + '</li>';
+});
+reasonsHtml += '</ul>';
+
+var warningsHtml = '';
+if (warnings.length > 0) {
+warningsHtml = '<div class="banner warn">⚠ ' + warnings.join('<br>⚠ ') + '</div>';
+}
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="mody-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + score + '<span class="unit"> баллов</span></div>' +
+'<div class="ref">' + verdict + ' · шкала до 12 баллов</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">' + advice + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Обоснование:</div>' +
+reasonsHtml +
+warningsHtml +
+typeHintsHtml;
+
+// Кнопка копирования
+var copyLines = [
+'Вероятность MODY: ' + score + ' баллов — ' + verdict,
+'Обоснование:',
+].concat(reasons.map(function (r) { return '• ' + r; }));
+if (warnings.length > 0) {
+copyLines.push('Предупреждения:');
+warnings.forEach(function (w) { copyLines.push('⚠ ' + w); });
+}
+if (typeHints.length > 0) {
+copyLines.push('Возможные типы MODY:');
+typeHints.forEach(function (h) {
+copyLines.push('• ' + h.replace(/<\/?b>/g, ''));
+});
+}
+copyLines.push('Рекомендации: ' + advice);
+setupCopyButton(document.getElementById('mody-copy-btn'), copyLines.join('\n'));
+
+// Сохранение в сводку
+if (window.MedCore && window.MedCore.saveToSummary) {
+var summaryText = score + ' баллов — ' + verdict;
+MedCore.saveToSummary('mody', 'Риск MODY', summaryText, '', cls);
+}
+}
+
+// Обработчики
+document.getElementById('mody-calc-btn').addEventListener('click', calcMODY);
+
+document.getElementById('mody-reset-btn').addEventListener('click', function () {
+document.getElementById('mody-age').value = '';
+document.getElementById('mody-generations').value = '0';
+document.getElementById('mody-autdom').checked = false;
+document.getElementById('mody-ab').value = 'unknown';
+document.getElementById('mody-cpep').value = 'unknown';
+document.getElementById('mody-bmi').value = '';
+document.getElementById('mody-noir').checked = false;
+['mody-stablefg', 'mody-glucosuria', 'mody-su', 'mody-macro'].forEach(function (id) {
+document.getElementById(id).checked = false;
+});
+document.querySelectorAll('#panel-mody .check').forEach(function (c) {
+c.classList.remove('checked');
+});
+MedCore.showEmpty(document.getElementById('mody-result'), 'Введите клинические данные и нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
