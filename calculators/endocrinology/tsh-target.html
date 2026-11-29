@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Целевой ТТГ (РЩЖ) — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.qtitle {
+font-weight: 700;
+margin: 16px 0 8px;
+font-size: .92rem;
+color: var(--text);
+}
+.qtitle:first-child {
+margin-top: 0;
+}
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+}
+.checks {
+display: grid;
+gap: 8px;
+}
+.check {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 14px;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+user-select: none;
+font-size: .88rem;
+}
+.check:hover {
+border-color: var(--accent);
+background: var(--info);
+}
+.check input {
+display: none;
+}
+.check .box {
+width: 20px;
+height: 20px;
+border: 2px solid var(--border);
+border-radius: 5px;
+flex-shrink: 0;
+display: grid;
+place-items: center;
+transition: all .18s;
+position: relative;
+}
+.check .box::after {
+content: '';
+width: 10px;
+height: 6px;
+border-left: 2.5px solid #fff;
+border-bottom: 2.5px solid #fff;
+transform: rotate(-45deg) scale(0);
+transition: transform .18s;
+margin-top: -3px;
+}
+.check input:checked + .box {
+background: var(--accent);
+border-color: var(--accent);
+}
+.check input:checked + .box::after {
+transform: rotate(-45deg) scale(1);
+}
+.check input:checked ~ .lbl {
+font-weight: 600;
+color: var(--text);
+}
+.check .lbl {
+color: var(--muted);
+transition: color .18s;
+}
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 16px;
+}
+.btn {
+flex: 1 1 200px;
+padding: 12px 16px;
+font-size: .95rem;
+font-weight: 600;
+border-radius: 10px;
+border: 1.5px solid transparent;
+cursor: pointer;
+transition: background .18s, transform .1s, box-shadow .18s;
+}
+.btn:active {
+transform: scale(.98);
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+.btn-primary:hover {
+box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.btn-secondary {
+background: var(--card);
+color: var(--text);
+border-color: var(--border);
+}
+.btn-secondary:hover {
+background: var(--info);
+}
+.banner {
+padding: 12px 14px;
+border-radius: 10px;
+margin-top: 12px;
+font-size: .9rem;
+}
+.banner.warn {
+background: var(--warn-bg);
+color: var(--warn);
+border-left: 4px solid var(--warn);
+}
+.banner.info {
+background: var(--info);
+color: var(--muted);
+border-left: 4px solid var(--border);
+}
+.reasons-list {
+margin: 8px 0;
+padding-left: 20px;
+font-size: .88rem;
+}
+.reasons-list li {
+margin-bottom: 4px;
+}
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>Целевой ТТГ (РЩЖ)</h1>
+<p class="subtitle">Эндокринология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= Целевой ТТГ при ДРЩЖ ================= -->
+<div class="panel active panel-wide-result" id="panel-tsh-target">
+<h2>Супрессивная терапия ТТГ при дифференцированном РЩЖ</h2>
+<p class="desc">Целевой уровень ТТГ по ответу на лечение, исходному риску и рискам супрессии (ATA 2015)</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">1. Исходный риск (после хирургического лечения)</div>
+<div class="field">
+<label>Категория риска</label>
+<select id="tsh-risk">
+<option value="low">Низкий риск</option>
+<option value="inter">Промежуточный риск</option>
+<option value="high">Высокий риск</option>
+</select>
+</div>
+<div class="qtitle">2. Ответ на лечение (динамическая стратификация)</div>
+<div class="field">
+<label>Тип ответа</label>
+<select id="tsh-response">
+<option value="excellent">Отличный ответ</option>
+<option value="indeterminate">Неопределённый ответ</option>
+<option value="biochem">Биохимический неполный ответ</option>
+<option value="structural">Структурный неполный ответ</option>
+</select>
+<div class="hint">Отличный: нет структурных признаков, Тг неопределяемый/низкий. Неопределённый: неспецифические изменения (низкий Тг, минорные находки без прогрессии). Биохимический неполный: повышенный Тг без структурных признаков. Структурный неполный: рецидив/метастазы по визуализации.</div>
+</div>
+<div class="qtitle">3. Срок после лечения</div>
+<div class="field">
+<label>Лет после лечения</label>
+<input
+type="number"
+id="tsh-years"
+step="1"
+placeholder="Например, 3"
+data-min="0"
+data-max="60"
+>
+<div class="field-error" id="tsh-years-error"></div>
+<div class="hint">Нужен при отличном ответе и промежуточном/высоком риске: при ≥5 лет стойкого отличного ответа супрессия ослабляется.</div>
+</div>
+<div class="qtitle">4. Факторы риска супрессивной терапии</div>
+<div class="checks">
+<label class="check"><input type="checkbox" id="tsh-osteo"><span class="box"></span><span class="lbl">Остеопороз / постменопауза</span></label>
+<label class="check"><input type="checkbox" id="tsh-af"><span class="box"></span><span class="lbl">Фибрилляция предсердий / аритмия</span></label>
+<label class="check"><input type="checkbox" id="tsh-age65"><span class="box"></span><span class="lbl">Возраст ≥65 лет</span></label>
+<label class="check"><input type="checkbox" id="tsh-cvd"><span class="box"></span><span class="lbl">Сердечно-сосудистые заболевания (ИБС, СН)</span></label>
+<label class="check"><input type="checkbox" id="tsh-pregnant"><span class="box"></span><span class="lbl">Беременность / планирование беременности</span></label>
+</div>
+<div class="hint">При наличии факторов риска супрессии цель ослабляется на одну ступень (кроме беременности — цель сохраняется, контроль чаще).</div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="tsh-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="tsh-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="tsh-result" style="position: relative;">
+<span class="empty-msg">Выберите риск и ответ на лечение, нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>Целевые уровни ТТГ (ATA 2015) и пояснения</summary>
+<div class="note-content">
+<p><strong>Структурный неполный ответ</strong> (любой риск): ТТГ &lt; 0,1 мМЕ/л бессрочно — до решения о дальнейшем лечении.</p>
+<p><strong>Биохимический неполный ответ</strong> (любой риск): ТТГ 0,1–0,5 мМЕ/л бессрочно.</p>
+<p><strong>Неопределённый ответ:</strong> низкий риск — 0,5–2 мМЕ/л; промежуточный/высокий — 0,1–0,5 мМЕ/л до уточнения ответа.</p>
+<p><strong>Отличный ответ:</strong> низкий риск — 0,5–2 мМЕ/л; промежуточный/высокий риск — 0,1–0,5 мМЕ/л в первые 1–5 лет, при стойком отличном ответе ≥5 лет — ослабление до 0,5–2 мМЕ/л.</p>
+<p><strong>Факторы риска супрессии</strong> (остеопороз, ФП, возраст ≥65, ССЗ): цель ослабляется на одну ступень, решается вопрос о денситометрии, контроле кальция/витамина D и ритма.</p>
+<p><strong>Беременность:</strong> целевой ТТГ сохраняется, контроль ТТГ каждые 4–6 недель, потребность в левотироксине обычно растёт на 20–30%.</p>
+<p><strong>Важно:</strong> калькулятор опирается на рекомендации ATA 2015 (динамическая стратификация риска). Целевые значения ориентировочные: окончательное решение индивидуализируется лечащим врачом с учётом онкологического риска и рисков субклинического тиреотоксикоза.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+// Стилизация чекбоксов
+document.querySelectorAll('.check input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+inp.closest('.check').classList.toggle('checked', inp.checked);
+});
+});
+
+// Уровни супрессии
+var RANGES = {
+3: { text: '< 0.1', cls: 'danger', label: 'Максимальная супрессия' },
+2: { text: '0.1–0.5', cls: 'warn', label: 'Умеренная супрессия' },
+1: { text: '0.5–2', cls: 'ok', label: 'Нижняя граница нормы (без супрессии)' }
+};
+
+var RISK_LABELS = { low: 'низкий', inter: 'промежуточный', high: 'высокий' };
+var RESP_LABELS = {
+excellent: 'отличный ответ',
+indeterminate: 'неопределённый ответ',
+biochem: 'биохимический неполный ответ',
+structural: 'структурный неполный ответ'
+};
+
+// Очистка сводки
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['tsh-target'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+} catch (e) {
+alert('Не удалось скопировать');
+}
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+}).catch(function () {
+fallbackCopy(text, btn);
+});
+} else {
+fallbackCopy(text, btn);
+}
+});
+}
+
+// Основной расчёт
+function calcTSH() {
+var risk = document.getElementById('tsh-risk').value;
+var response = document.getElementById('tsh-response').value;
+var years = MedCore.num('tsh-years');
+var el = document.getElementById('tsh-result');
+
+var factors = [];
+if (document.getElementById('tsh-osteo').checked) factors.push('остеопороз/постменопауза');
+if (document.getElementById('tsh-af').checked) factors.push('фибрилляция предсердий');
+if (document.getElementById('tsh-age65').checked) factors.push('возраст ≥65');
+if (document.getElementById('tsh-cvd').checked) factors.push('сердечно-сосудистые заболевания');
+var pregnant = document.getElementById('tsh-pregnant').checked;
+
+var reasons = [];
+var level;
+
+reasons.push('Исходный риск: ' + RISK_LABELS[risk]);
+reasons.push('Ответ на лечение: ' + RESP_LABELS[response]);
+
+if (response === 'structural') {
+level = 3;
+reasons.push('Персистирующее заболевание — супрессия < 0,1 мМЕ/л бессрочно, до решения о дальнейшем лечении');
+} else if (response === 'biochem') {
+level = 2;
+reasons.push('Биохимический неполный ответ — ТТГ 0,1–0,5 мМЕ/л бессрочно');
+} else if (response === 'indeterminate') {
+if (risk === 'low') {
+level = 1;
+reasons.push('Низкий риск + неопределённый ответ — ТТГ по нижней границе нормы');
+} else {
+level = 2;
+reasons.push('Промежуточный/высокий риск + неопределённый ответ — умеренная супрессия до уточнения ответа');
+}
+} else {
+// Отличный ответ
+if (risk === 'low') {
+level = 1;
+reasons.push('Низкий риск + отличный ответ — супрессия не требуется');
+} else {
+if (isNaN(years) || years < 0) {
+MedCore.showEmpty(el, 'Укажите срок после лечения (нужен при отличном ответе и промежуточном/высоком риске)');
+clearSummary();
+return;
+}
+if (years >= 5) {
+level = 1;
+reasons.push('Отличный ответ сохраняется ≥5 лет — супрессия ослаблена до нижней границы нормы');
+} else {
+level = 2;
+reasons.push('Первые 1–5 лет после лечения — умеренная супрессия 0,1–0,5 мМЕ/л');
+}
+}
+}
+
+// Ослабление цели при рисках супрессии
+if (factors.length > 0) {
+if (level > 1) {
+level -= 1;
+reasons.push('Факторы риска супрессии (' + factors.join(', ') + ') — цель ослаблена на одну ступень');
+} else {
+reasons.push('Факторы риска супрессии (' + factors.join(', ') + ') — держать 0,5–2 мМЕ/л, стремясь к верхней границе');
+}
+}
+
+var range = RANGES[level];
+
+var reasonsHtml = '<ul class="reasons-list">';
+reasons.forEach(function (r) {
+reasonsHtml += '<li>' + r + '</li>';
+});
+reasonsHtml += '</ul>';
+
+var warningsHtml = '';
+if (factors.length > 0) {
+warningsHtml += '<div class="banner warn">⚠ Риски супрессивной терапии: ' + factors.join(', ') + '. Рассмотрите денситометрию, контроль кальция и витамина D, контроль ритма. Баланс пользы и риска индивидуален.</div>';
+}
+if (pregnant) {
+warningsHtml += '<div class="banner info">Беременность: целевой ТТГ сохраняется, контроль каждые 4–6 недель; потребность в левотироксине обычно возрастает на 20–30%.</div>';
+}
+
+el.className = 'result ' + range.cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="tsh-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + range.text + '<span class="unit"> мМЕ/л</span></div>' +
+'<div class="ref">Целевой ТТГ · ' + range.label + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Обоснование:</div>' +
+reasonsHtml + warningsHtml;
+
+// Кнопка копирования
+var copyText = 'Целевой ТТГ (ДРЩЖ): ' + range.text + ' мМЕ/л (' + range.label + ')\n' +
+'Обоснование: ' + reasons.join('; ') + '.';
+if (pregnant) copyText += '\nБеременность: контроль ТТГ каждые 4–6 недель, цель сохраняется.';
+setupCopyButton(document.getElementById('tsh-copy-btn'), copyText);
+
+// Сохранение в сводку
+if (window.MedCore && window.MedCore.saveToSummary) {
+var summaryText = range.text + ' мМЕ/л · ' + RESP_LABELS[response] + ', риск ' + RISK_LABELS[risk];
+MedCore.saveToSummary('tsh-target', 'Целевой ТТГ (РЩЖ)', summaryText, '', range.cls);
+}
+}
+
+// Обработчики
+document.getElementById('tsh-calc-btn').addEventListener('click', calcTSH);
+
+document.getElementById('tsh-reset-btn').addEventListener('click', function () {
+document.getElementById('tsh-risk').value = 'low';
+document.getElementById('tsh-response').value = 'excellent';
+document.getElementById('tsh-years').value = '';
+['tsh-osteo', 'tsh-af', 'tsh-age65', 'tsh-cvd', 'tsh-pregnant'].forEach(function (id) {
+document.getElementById(id).checked = false;
+});
+document.querySelectorAll('#panel-tsh-target .check').forEach(function (c) {
+c.classList.remove('checked');
+});
+MedCore.showEmpty(document.getElementById('tsh-result'), 'Выберите риск и ответ на лечение, нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
