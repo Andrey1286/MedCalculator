@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Левотироксин: доза — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.qtitle {
+font-weight: 700;
+margin: 16px 0 8px;
+font-size: .92rem;
+color: var(--text);
+}
+.qtitle:first-child {
+margin-top: 0;
+}
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+}
+.checks {
+display: grid;
+gap: 8px;
+}
+.check {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 14px;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+user-select: none;
+font-size: .88rem;
+}
+.check:hover {
+border-color: var(--accent);
+background: var(--info);
+}
+.check input {
+display: none;
+}
+.check .box {
+width: 20px;
+height: 20px;
+border: 2px solid var(--border);
+border-radius: 5px;
+flex-shrink: 0;
+display: grid;
+place-items: center;
+transition: all .18s;
+position: relative;
+}
+.check .box::after {
+content: '';
+width: 10px;
+height: 6px;
+border-left: 2.5px solid #fff;
+border-bottom: 2.5px solid #fff;
+transform: rotate(-45deg) scale(0);
+transition: transform .18s;
+margin-top: -3px;
+}
+.check input:checked + .box {
+background: var(--accent);
+border-color: var(--accent);
+}
+.check input:checked + .box::after {
+transform: rotate(-45deg) scale(1);
+}
+.check input:checked ~ .lbl {
+font-weight: 600;
+color: var(--text);
+}
+.check .lbl {
+color: var(--muted);
+transition: color .18s;
+}
+.conditional-block {
+margin-top: 12px;
+padding: 12px;
+background: var(--info);
+border-radius: 8px;
+border: 1px solid var(--border);
+}
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 16px;
+}
+.btn {
+flex: 1 1 200px;
+padding: 12px 16px;
+font-size: .95rem;
+font-weight: 600;
+border-radius: 10px;
+border: 1.5px solid transparent;
+cursor: pointer;
+transition: background .18s, transform .1s, box-shadow .18s;
+}
+.btn:active {
+transform: scale(.98);
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+.btn-primary:hover {
+box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.btn-secondary {
+background: var(--card);
+color: var(--text);
+border-color: var(--border);
+}
+.btn-secondary:hover {
+background: var(--info);
+}
+.reasons-list {
+margin: 8px 0;
+padding-left: 20px;
+font-size: .88rem;
+}
+.reasons-list li {
+margin-bottom: 4px;
+}
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>Левотироксин: доза</h1>
+<p class="subtitle">Эндокринология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= Левотироксин: доза ================= -->
+<div class="panel active panel-wide-result" id="panel-lt4-dose">
+<h2>Стартовая доза левотироксина и коррекция при беременности</h2>
+<p class="desc">Ориентир по массе тела, возрасту и сердечно-сосудистому статусу; повышение дозы при беременности</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">1. Клиническая ситуация</div>
+<div class="field">
+<label>Сценарий</label>
+<select id="lt4-mode">
+<option value="start">Старт терапии: пациент не беременен</option>
+<option value="preg-on">Беременность наступила на фоне приёма L-T4</option>
+<option value="preg-new">Беременность: манифестный гипотиреоз впервые</option>
+</select>
+</div>
+<div class="conditional-block" id="lt4-start-block">
+<div class="grid">
+<div class="field">
+<label>Возраст (лет)</label>
+<input
+type="number"
+id="lt4-age"
+step="1"
+placeholder="Например, 42"
+data-min="18"
+data-max="120"
+>
+<div class="field-error" id="lt4-age-error"></div>
+</div>
+<div class="field">
+<label>Вес (кг)</label>
+<input
+type="number"
+id="lt4-weight"
+step="0.1"
+placeholder="Например, 70"
+data-min="30"
+data-max="250"
+>
+<div class="field-error" id="lt4-weight-error"></div>
+</div>
+</div>
+<label class="check" style="margin-top:10px"><input type="checkbox" id="lt4-cvd"><span class="box"></span><span class="lbl">Сердечно-сосудистые заболевания (ИБС, СН, значимые аритмии)</span></label>
+</div>
+<div class="conditional-block" id="lt4-weight-only-block" style="display:none">
+<div class="grid">
+<div class="field">
+<label>Вес (кг)</label>
+<input
+type="number"
+id="lt4-weight2"
+step="0.1"
+placeholder="Например, 70"
+data-min="30"
+data-max="250"
+>
+<div class="field-error" id="lt4-weight2-error"></div>
+</div>
+</div>
+</div>
+<div class="conditional-block" id="lt4-current-block" style="display:none">
+<div class="grid">
+<div class="field">
+<label>Текущая суточная доза L-T4 (мкг)</label>
+<input
+type="number"
+id="lt4-current"
+step="12.5"
+placeholder="Например, 100"
+data-min="12.5"
+data-max="600"
+>
+<div class="field-error" id="lt4-current-error"></div>
+<div class="hint">Суммарная средняя суточная доза до беременности</div>
+</div>
+</div>
+</div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="lt4-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="lt4-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="lt4-result" style="position: relative;">
+<span class="empty-msg">Выберите сценарий и введите данные, нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О дозировании и правилах приёма</summary>
+<div class="note-content">
+<p><strong>Молодые пациенты (&lt;50 лет) без ССЗ:</strong> полная заместительная доза сразу — около 1,6 мкг/кг/сут.</p>
+<p><strong>Возраст 50–69 лет без ССЗ:</strong> осторожный старт 25–50 мкг/сут с титрованием по 25 мкг каждые 6–8 недель.</p>
+<p><strong>Возраст ≥70 лет или ССЗ:</strong> старт 12,5–25 мкг/сут, титрование по 12,5–25 мкг каждые 6–8 недель под контролем ТТГ и клиники (при ИБС — особенно осторожно).</p>
+<p><strong>Беременность на фоне приёма L-T4:</strong> сразу при подтверждении беременности увеличить дозу на 20–30% (классическая схема — плюс 2 приёма текущей дозировки в неделю, то есть 9 доз/нед). ТТГ каждые 4 недели до середины срока, затем минимум раз в триместр.</p>
+<p><strong>Манифестный гипотиреоз впервые при беременности:</strong> полная заместительная доза 1,6–2,0 мкг/кг/сут без постепенного титрования — нормализовать ТТГ нужно быстро.</p>
+<p><strong>Правила приёма:</strong> натощак, за 30–60 мин до завтрака; раздельно с кальцием, железом, антацидами, ингибиторами протонной помпы — интервал ≥4 ч.</p>
+<p><strong>Важно:</strong> расчёт ориентировочный. Титрование — по ТТГ (целевые значения зависят от ситуации и триместра беременности).</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+// Стилизация чекбоксов
+document.querySelectorAll('.check input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+inp.closest('.check').classList.toggle('checked', inp.checked);
+});
+});
+
+// Доступные дозировки таблеток
+var TABS = [25, 50, 75, 100, 125, 150, 175, 200];
+
+function nearestTab(mcg) {
+var best = TABS[0];
+var diff = Math.abs(mcg - best);
+TABS.forEach(function (t) {
+var d = Math.abs(mcg - t);
+if (d < diff) { diff = d; best = t; }
+});
+return best;
+}
+
+// Переключение видимости блоков
+function updateVisibility() {
+var mode = document.getElementById('lt4-mode').value;
+document.getElementById('lt4-start-block').style.display = (mode === 'start') ? '' : 'none';
+document.getElementById('lt4-weight-only-block').style.display = (mode === 'preg-new') ? '' : 'none';
+document.getElementById('lt4-current-block').style.display = (mode === 'preg-on') ? '' : 'none';
+}
+
+// Очистка сводки
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['lt4-dose'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+} catch (e) {
+alert('Не удалось скопировать');
+}
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+}).catch(function () {
+fallbackCopy(text, btn);
+});
+} else {
+fallbackCopy(text, btn);
+}
+});
+}
+
+// Основной расчёт
+function calcLT4() {
+var mode = document.getElementById('lt4-mode').value;
+var el = document.getElementById('lt4-result');
+
+var doseText, modeLabel, cls;
+var points = [];
+var monitoring = '';
+
+if (mode === 'start') {
+var age = MedCore.num('lt4-age');
+var weight = MedCore.num('lt4-weight');
+var cvd = document.getElementById('lt4-cvd').checked;
+
+if (!age || !weight) {
+MedCore.showEmpty(el, 'Введите возраст и вес');
+clearSummary();
+return;
+}
+
+modeLabel = 'Старт терапии (не беременна/не беременен)';
+
+if (age >= 70 || cvd) {
+doseText = '12.5–25 мкг/сут';
+cls = 'warn';
+points.push('Возраст ≥70 лет или сердечно-сосудистые заболевания — старт с минимальной дозы 12,5–25 мкг/сут');
+points.push('Титрование: +12,5–25 мкг каждые 6–8 недель под контролем ТТГ и клиники; при ИБС — особенно осторожно, под контролем ЭКГ');
+monitoring = 'ТТГ через 6–8 недель после каждой смены дозы, до компенсации.';
+} else if (age >= 50) {
+doseText = '25–50 мкг/сут';
+cls = 'warn';
+points.push('Возраст 50–69 лет — осторожный старт 25–50 мкг/сут');
+points.push('Титрование: +25 мкг каждые 6–8 недель до целевого ТТГ');
+monitoring = 'ТТГ через 6–8 недель после каждой смены дозы, до компенсации.';
+} else {
+var full = 1.6 * weight;
+var tab = nearestTab(full);
+doseText = Math.round(full) + ' мкг/сут';
+cls = 'ok';
+points.push('Пациент моложе 50 лет без ССЗ — полная заместительная доза сразу: 1,6 мкг/кг/сут ≈ ' + Math.round(full) + ' мкг');
+points.push('Ближайшая таблетированная дозировка: ' + tab + ' мкг/сут');
+monitoring = 'ТТГ через 6–8 недель, далее каждые 6–12 мес при компенсации.';
+}
+}
+
+else if (mode === 'preg-on') {
+var current = MedCore.num('lt4-current');
+if (!current) {
+MedCore.showEmpty(el, 'Введите текущую суточную дозу L-T4');
+clearSummary();
+return;
+}
+
+modeLabel = 'Беременность на фоне приёма L-T4';
+var low = Math.round(current * 1.2);
+var high = Math.round(current * 1.3);
+doseText = low + '–' + high + ' мкг/сут';
+cls = 'ok';
+points.push('При подтверждении беременности потребность в L-T4 растёт на 20–30%: целевой диапазон ' + low + '–' + high + ' мкг/сут');
+points.push('Практическая схема сразу: текущая дозировка ' + current + ' мкг + 2 дополнительных приёма в неделю (9 доз/нед ≈ +29%)');
+points.push('Далее корректировать по ТТГ, а не по схеме');
+monitoring = 'ТТГ каждые 4 недели до середины срока, затем минимум один раз в III триместре; цель — триместр-специфичные диапазоны.';
+}
+
+else {
+var weight2 = MedCore.num('lt4-weight2');
+if (!weight2) {
+MedCore.showEmpty(el, 'Введите вес');
+clearSummary();
+return;
+}
+
+modeLabel = 'Беременность: манифестный гипотиреоз впервые';
+var lo = Math.round(1.6 * weight2);
+var hi = Math.round(2.0 * weight2);
+var tab2 = nearestTab((lo + hi) / 2);
+doseText = lo + '–' + hi + ' мкг/сут';
+cls = 'ok';
+points.push('Манифестный гипотиреоз при беременности: полная заместительная доза без постепенного титрования — 1,6–2,0 мкг/кг/сут (' + lo + '–' + hi + ' мкг)');
+points.push('Ближайшая таблетированная дозировка: ' + tab2 + ' мкг/сут');
+points.push('Нормализовать ТТГ нужно быстро: задержка опасна для развития плода');
+monitoring = 'ТТГ каждые 4 недели; цель — триместр-специфичные диапазоны (при их отсутствии — ТТГ <4,0 мМЕ/л, в I триместре предпочтительно <2,5).';
+}
+
+points.push('Приём: натощак, за 30–60 мин до завтрака; раздельно с кальцием, железом, антацидами (интервал ≥4 ч)');
+
+var pointsHtml = '<ul class="reasons-list">';
+points.forEach(function (p) {
+pointsHtml += '<li>' + p + '</li>';
+});
+pointsHtml += '</ul>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="lt4-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + doseText + '</div>' +
+'<div class="ref">Левотироксин · ' + modeLabel + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Контроль: ' + monitoring + '</div>' +
+pointsHtml;
+
+// Кнопка копирования
+var copyText = 'Левотироксин (' + modeLabel + '): ' + doseText + '\n' +
+points.join('\n') + '\nКонтроль: ' + monitoring;
+setupCopyButton(document.getElementById('lt4-copy-btn'), copyText);
+
+// Сохранение в сводку
+if (window.MedCore && window.MedCore.saveToSummary) {
+MedCore.saveToSummary('lt4-dose', 'Левотироксин: доза', doseText + ' · ' + modeLabel, '', cls);
+}
+}
+
+// Обработчики
+document.getElementById('lt4-mode').addEventListener('change', function () {
+updateVisibility();
+calcLT4();
+});
+document.getElementById('lt4-calc-btn').addEventListener('click', calcLT4);
+
+document.getElementById('lt4-reset-btn').addEventListener('click', function () {
+document.getElementById('lt4-mode').value = 'start';
+document.getElementById('lt4-age').value = '';
+document.getElementById('lt4-weight').value = '';
+document.getElementById('lt4-weight2').value = '';
+document.getElementById('lt4-current').value = '';
+document.getElementById('lt4-cvd').checked = false;
+document.querySelectorAll('#panel-lt4-dose .check').forEach(function (c) {
+c.classList.remove('checked');
+});
+updateVisibility();
+MedCore.showEmpty(document.getElementById('lt4-result'), 'Выберите сценарий и введите данные, нажмите «Рассчитать»');
+clearSummary();
+});
+
+updateVisibility();
+MedCore.init();
+});
+</script>
+</body>
+</html>
