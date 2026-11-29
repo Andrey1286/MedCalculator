@@ -1,1 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SARC-F — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.qtitle {
+font-weight: 700;
+margin: 16px 0 8px;
+font-size: .92rem;
+color: var(--text);
+}
+.qtitle:first-child {
+margin-top: 0;
+}
+.radio-group {
+display: grid;
+gap: 6px;
+margin-bottom: 10px;
+}
+.radio-item {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+padding: 9px 12px;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+font-size: .88rem;
+}
+.radio-item:hover {
+border-color: var(--accent);
+background: var(--info);
+}
+.radio-item input {
+margin-top: 3px;
+accent-color: var(--accent);
+}
+.radio-item.checked {
+border-color: var(--accent);
+background: var(--accent-soft);
+}
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+}
+.score-legend {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+margin-bottom: 16px;
+font-size: 0.85rem;
+}
+.legend-item {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 6px 10px;
+border-radius: 6px;
+background: var(--info);
+border: 1px solid var(--border);
+}
+.legend-dot {
+width: 10px;
+height: 10px;
+border-radius: 50%;
+flex-shrink: 0;
+}
+.legend-dot.ok {
+background: var(--ok);
+}
+.legend-dot.danger {
+background: var(--danger);
+}
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 16px;
+}
+.btn {
+flex: 1 1 200px;
+padding: 12px 16px;
+font-size: .95rem;
+font-weight: 600;
+border-radius: 10px;
+border: 1.5px solid transparent;
+cursor: pointer;
+transition: background .18s, transform .1s, box-shadow .18s;
+}
+.btn:active {
+transform: scale(.98);
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+.btn-primary:hover {
+box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.btn-secondary {
+background: var(--card);
+color: var(--text);
+border-color: var(--border);
+}
+.btn-secondary:hover {
+background: var(--info);
+}
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>SARC-F</h1>
+<p class="subtitle">Эндокринология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= SARC-F ================= -->
+<div class="panel active" id="panel-sarcf">
+<h2>Опросник SARC-F</h2>
+<p class="desc">Скрининг саркопении — потери мышечной массы и силы</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="hint">Оцените, насколько пациенту трудно выполнять следующие действия.</div>
+<div id="sarcf-questions"></div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="sarcf-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="sarcf-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="score-legend">
+<div class="legend-item"><span class="legend-dot ok"></span> 0–3: Низкий риск</div>
+<div class="legend-item"><span class="legend-dot danger"></span> ≥4: Подозрение на саркопению</div>
+</div>
+<div class="result" id="sarcf-result" style="position: relative;">
+<span class="empty-msg">Ответьте на все 5 вопросов и нажмите «Рассчитать»</span>
+</div>
+<div class="mini-scale" id="sarcf-scale" style="display:none"></div>
+</div>
+</div>
+<details class="note">
+<summary>Об интерпретации и ограничениях</summary>
+<div class="note-content">
+<p><strong>0–3 балла:</strong> низкий риск саркопении. Наблюдение.</p>
+<p><strong>≥4 баллов:</strong> подозрение на саркопению. Рекомендуется дообследование: сила мышц (динамометрия кисти), мышечная масса (биоимпедансометрия или ДЭРА), физическая работоспособность (скорость ходьбы, тест «встань и иди»).</p>
+<p><strong>Ограничения:</strong> SARC-F — скрининговый опросник с высокой специфичностью, но низкой чувствительностью. Отрицательный результат не исключает саркопению полностью: при клиническом подозрении дообследование показано независимо от балла.</p>
+<p><strong>Кому применять:</strong> пациентам старшего возраста, при потере веса, снижении физической активности, падениях, а также при сахарном диабете 2 типа и ожирении (саркопеническое ожирение).</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
+var QUESTIONS = [
+{
+text: 'Насколько трудно вам поднять или нести груз весом около 5 кг (например, сумку с продуктами)?',
+options: [
+{ value: 0, label: 'Совсем не трудно' },
+{ value: 1, label: 'Несколько трудно' },
+{ value: 2, label: 'Очень трудно или невозможно без посторонней помощи' }
+]
+},
+{
+text: 'Насколько трудно вам пересечь комнату самостоятельно?',
+options: [
+{ value: 0, label: 'Совсем не трудно' },
+{ value: 1, label: 'Несколько трудно' },
+{ value: 2, label: 'Очень трудно, требуется помощь или невозможно' }
+]
+},
+{
+text: 'Насколько трудно вам встать со стула или кровати без посторонней помощи?',
+options: [
+{ value: 0, label: 'Совсем не трудно' },
+{ value: 1, label: 'Несколько трудно' },
+{ value: 2, label: 'Очень трудно или невозможно без посторонней помощи' }
+]
+},
+{
+text: 'Насколько трудно вам подняться по лестнице на 10 ступенек?',
+options: [
+{ value: 0, label: 'Совсем не трудно' },
+{ value: 1, label: 'Несколько трудно' },
+{ value: 2, label: 'Очень трудно или невозможно' }
+]
+},
+{
+text: 'Сколько раз вы падали за последний год?',
+options: [
+{ value: 0, label: 'Ни разу' },
+{ value: 1, label: '1–3 раза' },
+{ value: 2, label: '4 и более раз' }
+]
+}
+];
+
+// Генерация вопросов
+var container = document.getElementById('sarcf-questions');
+QUESTIONS.forEach(function (q, i) {
+var qDiv = document.createElement('div');
+qDiv.innerHTML = '<div class="qtitle">' + (i + 1) + '. ' + q.text + '</div>' +
+'<div class="radio-group">' +
+q.options.map(function (opt) {
+return '<label class="radio-item"><input type="radio" name="sarcf-q' + i + '" value="' + opt.value + '"><span>' + opt.label + '</span></label>';
+}).join('') + '</div>';
+container.appendChild(qDiv);
+});
+
+document.querySelectorAll('.radio-item input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+var name = inp.name;
+document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+r.closest('.radio-item').classList.toggle('checked', r.checked);
+});
+});
+});
+
+// Склонение слова "балл"
+function getDeclension(number, one, two, five) {
+var n = Math.abs(number);
+n %= 100;
+if (n >= 5 && n <= 20) return five;
+n %= 10;
+if (n === 1) return one;
+if (n >= 2 && n <= 4) return two;
+return five;
+}
+
+// Мини-шкала
+function renderScale(value) {
+var el = document.getElementById('sarcf-scale');
+if (!el) return;
+var unitText = getDeclension(value, 'балл', 'балла', 'баллов');
+MedCore.renderMiniScale(el, value, 0, 10, [
+{ until: 4, class: 'ok' },
+{ until: 10, class: 'danger' }
+], 'Ваш SARC-F: <strong>' + value + ' ' + unitText + '</strong> · шкала 0–10 · порог 4');
+}
+
+// Очистка сводки
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['sarcf'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+} catch (e) {
+alert('Не удалось скопировать');
+}
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+}).catch(function () {
+fallbackCopy(text, btn);
+});
+} else {
+fallbackCopy(text, btn);
+}
+});
+}
+
+// Основной расчёт
+function calcSARCF() {
+var total = 0;
+var answered = 0;
+
+for (var i = 0; i < 5; i++) {
+var checked = document.querySelector('input[name="sarcf-q' + i + '"]:checked');
+if (checked) { total += parseInt(checked.value); answered++; }
+}
+
+var el = document.getElementById('sarcf-result');
+
+if (answered < 5) {
+MedCore.showEmpty(el, 'Ответьте на все 5 вопросов (' + answered + '/5)');
+var s = document.getElementById('sarcf-scale');
+if (s) s.style.display = 'none';
+clearSummary();
+return;
+}
+
+var label, cls, advice;
+if (total <= 3) {
+label = 'Низкий риск саркопении';
+cls = 'ok';
+advice = 'Наблюдение. Повторный скрининг при изменении состояния.';
+} else {
+label = 'Подозрение на саркопению';
+cls = 'danger';
+advice = 'Рекомендуется дообследование: динамометрия кисти, оценка мышечной массы, скорость ходьбы или тест «встань и иди».';
+}
+
+// Правильное склонение
+var unitText = getDeclension(total, 'балл', 'балла', 'баллов');
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="sarcf-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + total + '<span class="unit"> ' + unitText + '</span></div>' +
+'<div class="ref">' + label + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">' + advice + '</div>';
+
+renderScale(total);
+
+// Кнопка копирования
+var copyText = 'SARC-F (скрининг саркопении): ' + total + ' ' + unitText + ' — ' + label + '\n' + advice;
+setupCopyButton(document.getElementById('sarcf-copy-btn'), copyText);
+
+// Сохранение в сводку
+if (window.MedCore && window.MedCore.saveToSummary) {
+var summaryText = total + ' ' + unitText + ' — ' + label;
+MedCore.saveToSummary('sarcf', 'SARC-F (саркопения)', summaryText, '', cls);
+}
+}
+
+// Обработчики
+document.getElementById('sarcf-calc-btn').addEventListener('click', calcSARCF);
+
+document.getElementById('sarcf-reset-btn').addEventListener('click', function () {
+document.querySelectorAll('#panel-sarcf input[type=radio]').forEach(function (r) {
+r.checked = false;
+r.closest('.radio-item').classList.remove('checked');
+});
+MedCore.showEmpty(document.getElementById('sarcf-result'), 'Ответьте на все 5 вопросов и нажмите «Рассчитать»');
+var s = document.getElementById('sarcf-scale');
+if (s) s.style.display = 'none';
+clearSummary();
+});
+
+calcSARCF();
+MedCore.init();
+});
+</script>
+</body>
+</html>
