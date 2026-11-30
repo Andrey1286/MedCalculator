@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EAT-26 — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.qtitle {
+font-weight: 700;
+margin: 16px 0 8px;
+font-size: .92rem;
+color: var(--text);
+}
+.qtitle:first-child {
+margin-top: 0;
+}
+.subscale-title {
+font-weight: 700;
+margin: 20px 0 10px;
+font-size: 1rem;
+color: var(--accent);
+padding: 8px 12px;
+background: var(--accent-soft);
+border-radius: 8px;
+}
+.subscale-title:first-child {
+margin-top: 0;
+}
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+margin-bottom: 10px;
+}
+.radio-group {
+display: grid;
+gap: 6px;
+margin-bottom: 10px;
+}
+.radio-item {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+padding: 9px 12px;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+font-size: .88rem;
+}
+.radio-item:hover {
+border-color: var(--accent);
+background: var(--info);
+}
+.radio-item input {
+margin-top: 3px;
+accent-color: var(--accent);
+}
+.radio-item.checked {
+border-color: var(--accent);
+background: var(--accent-soft);
+}
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 16px;
+}
+.btn {
+flex: 1 1 200px;
+padding: 12px 16px;
+font-size: .95rem;
+font-weight: 600;
+border-radius: 10px;
+border: 1.5px solid transparent;
+cursor: pointer;
+transition: background .18s, transform .1s, box-shadow .18s;
+}
+.btn:active {
+transform: scale(.98);
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+.btn-primary:hover {
+box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.btn-secondary {
+background: var(--card);
+color: var(--text);
+border-color: var(--border);
+}
+.btn-secondary:hover {
+background: var(--info);
+}
+.score-legend {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+margin-bottom: 16px;
+font-size: 0.85rem;
+}
+.legend-item {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 6px 10px;
+border-radius: 6px;
+background: var(--info);
+border: 1px solid var(--border);
+}
+.legend-dot {
+width: 10px;
+height: 10px;
+border-radius: 50%;
+flex-shrink: 0;
+}
+.legend-dot.ok { background: var(--ok); }
+.legend-dot.danger { background: var(--danger); }
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+.panel-result-col > .result + .result {
+margin-top: 12px;
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>EAT-26</h1>
+<p class="subtitle">Психиатрия</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= EAT-26 ================= -->
+<div class="panel active panel-wide-result" id="panel-eat26">
+<h2>Тест отношения к еде (EAT-26)</h2>
+<p class="desc">Eating Attitudes Test · скрининг расстройств пищевого поведения (Garner, 1982)</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="hint">Оцените, как часто вы ведёте себя описанным образом. Выберите один вариант ответа на каждый вопрос.</div>
+<div id="eat26-questions"></div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="eat26-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="eat26-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="score-legend">
+<div class="legend-item"><span class="legend-dot ok"></span> &lt;20: Норма</div>
+<div class="legend-item"><span class="legend-dot danger"></span> ≥20: Показание для обследования</div>
+</div>
+<div class="result" id="eat26-total-result">
+<span class="empty-msg">Общий балл: ответьте на все 26 вопросов</span>
+</div>
+<div class="result" id="eat26-d-result">
+<span class="empty-msg">Шкала диетического поведения</span>
+</div>
+<div class="result" id="eat26-b-result">
+<span class="empty-msg">Шкала булимии и озабоченности едой</span>
+</div>
+<div class="result" id="eat26-o-result">
+<span class="empty-msg">Шкала орального контроля</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О тесте EAT-26 и интерпретации</summary>
+<div class="note-content">
+<p><strong>EAT-26</strong> — скрининговый опросник для выявления расстройств пищевого поведения (нервная анорексия, нервная булимия, компульсивное переедание).</p>
+<p><strong>Три подшкалы:</strong></p>
+<p><strong>Диетическое поведение (12 вопросов):</strong> озабоченность весом, страх поправиться, ограничение калорий и углеводов, чувство вины после еды, использование слабительных.</p>
+<p><strong>Булимия и озабоченность едой (9 вопросов):</strong> приступы переедания, потеря контроля над едой, рвота после еды, ощущение, что еда контролирует жизнь.</p>
+<p><strong>Оральный контроль (5 вопросов):</strong> социальное давление в отношении еды, избегание еды, когда голоден, разрезание еды на мелкие кусочки.</p>
+<p><strong>Интерпретация:</strong> общий балл ≥20 — показание для дальнейшего клинического обследования у специалиста по расстройствам пищевого поведения. Балл &lt;20 не исключает РПП полностью — при клиническом подозрении необходима консультация.</p>
+<p><strong>Важно:</strong> EAT-26 — скрининговый инструмент, а не диагностический. Диагноз ставится врачом по критериям МКБ/DSM.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+// 26 вопросов EAT-26 с указанием подшкалы: D = dieting, B = bulimia, O = oral control
+var QUESTIONS = [
+  { text: 'Я в ужасе от мысли, что могу поправиться.', subscale: 'D' },
+  { text: 'Я избегаю еды, когда голоден.', subscale: 'B' },
+  { text: 'Я обнаруживаю, что постоянно думаю о еде.', subscale: 'B' },
+  { text: 'У меня бывают приступы переедания, когда я чувствую, что не могу остановиться.', subscale: 'B' },
+  { text: 'Я разрезаю еду на мелкие кусочки.', subscale: 'O' },
+  { text: 'Я знаю калорийность продуктов, которые ем.', subscale: 'D' },
+  { text: 'Я особенно избегаю продуктов с высоким содержанием углеводов.', subscale: 'D' },
+  { text: 'Я чувствую, что другие хотели бы, чтобы я ел больше.', subscale: 'O' },
+  { text: 'Я вызываю рвоту после еды.', subscale: 'B' },
+  { text: 'Я чувствую сильную вину после еды.', subscale: 'D' },
+  { text: 'Я озабочен желанием быть худее.', subscale: 'D' },
+  { text: 'Когда я занимаюсь спортом, я думаю о сжигании калорий.', subscale: 'D' },
+  { text: 'Другие люди думают, что я слишком худой.', subscale: 'O' },
+  { text: 'Я озабочен мыслью о наличии жира на моем теле.', subscale: 'D' },
+  { text: 'Я избегаю продуктов, содержащих сахар.', subscale: 'D' },
+  { text: 'Я ем диетические продукты.', subscale: 'D' },
+  { text: 'Я постоянно думаю о еде.', subscale: 'B' },
+  { text: 'Я чувствую, что еда контролирует мою жизнь.', subscale: 'B' },
+  { text: 'Я демонстрирую самоконтроль в отношении еды.', subscale: 'B' },
+  { text: 'Я чувствую, что другие давят на меня, чтобы я ел.', subscale: 'B' },
+  { text: 'Я уделяю слишком много времени и мыслей еде.', subscale: 'B' },
+  { text: 'Я чувствую себя неловко после того, как поел сладкое.', subscale: 'D' },
+  { text: 'Я занимаюсь самоиндуцированной рвотой.', subscale: 'D' },
+  { text: 'Я пользуюсь слабительными.', subscale: 'D' },
+  { text: 'Я избегаю еды, когда голоден.', subscale: 'O' },
+  { text: 'Я ем регулярно.', subscale: 'O' }
+];
+
+var OPTIONS = [
+  { value: 3, label: 'Всегда' },
+  { value: 2, label: 'Обычно' },
+  { value: 1, label: 'Часто' },
+  { value: 0, label: 'Иногда' },
+  { value: 0, label: 'Редко' },
+  { value: 0, label: 'Никогда' }
+];
+
+// Индексы вопросов по подшкалам (0-based)
+var SCALE_QUESTIONS = {
+  D: [0, 5, 6, 9, 10, 11, 13, 14, 15, 21, 22, 23], // 12 вопросов
+  B: [1, 2, 3, 8, 16, 17, 18, 19, 20], // 9 вопросов
+  O: [4, 7, 12, 24, 25] // 5 вопросов
+};
+
+// Подзаголовки подшкал
+var SCALE_TITLES = {
+  D: 'Шкала 1. Диетическое поведение',
+  B: 'Шкала 2. Булимия и озабоченность едой',
+  O: 'Шкала 3. Оральный контроль'
+};
+
+// Генерация вопросов с группировкой по подшкалам
+var container = document.getElementById('eat26-questions');
+var currentSubscale = '';
+
+QUESTIONS.forEach(function (q, i) {
+  if (q.subscale !== currentSubscale) {
+    currentSubscale = q.subscale;
+    var title = document.createElement('div');
+    title.className = 'subscale-title';
+    title.textContent = SCALE_TITLES[currentSubscale];
+    container.appendChild(title);
+  }
+
+  var qDiv = document.createElement('div');
+  qDiv.innerHTML = '<div class="qtitle">' + (i + 1) + '. ' + q.text + '</div>' +
+    '<div class="radio-group" id="eat26-q' + i + '">' +
+    OPTIONS.map(function (opt) {
+      return '<label class="radio-item"><input type="radio" name="eat26-q' + i + '" value="' + opt.value + '"><span>' + opt.label + '</span></label>';
+    }).join('') + '</div>';
+  container.appendChild(qDiv);
+});
+
+document.querySelectorAll('.radio-item input').forEach(function (inp) {
+  inp.addEventListener('change', function () {
+    var name = inp.name;
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+      r.closest('.radio-item').classList.toggle('checked', r.checked);
+    });
+  });
+});
+
+// Обратная оценка для вопросов 25 и 26 (индексы 24 и 25)
+function getScore(questionIndex, value) {
+  if (questionIndex === 24 || questionIndex === 25) {
+    // Обратная оценка: Никогда=3, Редко=2, Иногда=1, Часто/Обычно/Всегда=0
+    if (value === 0) return 3;
+    if (value === 1) return 2;
+    if (value === 2) return 1;
+    return 0;
+  }
+  return value;
+}
+
+// Очистка сводки
+function clearSummary() {
+  try {
+    var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+    delete data['eat26-total'];
+    delete data['eat26-d'];
+    delete data['eat26-b'];
+    delete data['eat26-o'];
+    localStorage.setItem('medcalc-summary', JSON.stringify(data));
+  } catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+  var textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    btn.classList.add('copied');
+    btn.textContent = '✓';
+    setTimeout(function () {
+      btn.classList.remove('copied');
+      btn.textContent = '📋';
+    }, 2000);
+  } catch (e) {
+    alert('Не удалось скопировать');
+  }
+  document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        btn.classList.add('copied');
+        btn.textContent = '✓';
+        setTimeout(function () {
+          btn.classList.remove('copied');
+          btn.textContent = '📋';
+        }, 2000);
+      }).catch(function () {
+        fallbackCopy(text, btn);
+      });
+    } else {
+      fallbackCopy(text, btn);
+    }
+  });
+}
+
+// Подсчёт по подшкале
+function calcScale(subscale) {
+  var indices = SCALE_QUESTIONS[subscale];
+  var sum = 0;
+  var answered = 0;
+  indices.forEach(function (idx) {
+    var checked = document.querySelector('input[name="eat26-q' + idx + '"]:checked');
+    if (checked) {
+      var rawValue = parseInt(checked.value);
+      sum += getScore(idx, rawValue);
+      answered++;
+    }
+  });
+  return { sum: sum, answered: answered, total: indices.length };
+}
+
+// Основной расчёт
+function calcEAT26() {
+  var d = calcScale('D');
+  var b = calcScale('B');
+  var o = calcScale('O');
+
+  var totalResult = document.getElementById('eat26-total-result');
+  var dResult = document.getElementById('eat26-d-result');
+  var bResult = document.getElementById('eat26-b-result');
+  var oResult = document.getElementById('eat26-o-result');
+
+  var allComplete = (d.answered === d.total) && (b.answered === b.total) && (o.answered === o.total);
+
+  if (!allComplete) {
+    MedCore.showEmpty(totalResult, 'Общий балл: ответьте на все 26 вопросов (' + (d.answered + b.answered + o.answered) + '/26)');
+    MedCore.showEmpty(dResult, 'Диетическое поведение: ответьте на все ' + d.total + ' вопросов (' + d.answered + '/' + d.total + ')');
+    MedCore.showEmpty(bResult, 'Булимия и озабоченность едой: ответьте на все ' + b.total + ' вопросов (' + b.answered + '/' + b.total + ')');
+    MedCore.showEmpty(oResult, 'Оральный контроль: ответьте на все ' + o.total + ' вопросов (' + o.answered + '/' + o.total + ')');
+    clearSummary();
+    return;
+  }
+
+  var totalScore = d.sum + b.sum + o.sum;
+  var totalLabel = totalScore >= 20 ? 'Показание для обследования' : 'Норма';
+  var totalCls = totalScore >= 20 ? 'danger' : 'ok';
+
+  // Рендер общего результата
+  totalResult.className = 'result ' + totalCls;
+  totalResult.style.position = 'relative';
+  totalResult.innerHTML =
+    '<button class="copy-result-btn" id="eat26-total-copy-btn" title="Копировать результат">📋</button>' +
+    '<div class="value">' + totalScore + '<span class="unit"> из 78</span></div>' +
+    '<div class="ref">EAT-26 · ' + totalLabel + '</div>';
+  setupCopyButton(document.getElementById('eat26-total-copy-btn'),
+    'EAT-26: ' + totalScore + ' из 78 — ' + totalLabel);
+
+  // Рендер подшкал
+  function renderSubscale(el, scaleName, score, copyId) {
+    el.className = 'result ok';
+    el.style.position = 'relative';
+    el.innerHTML =
+      '<button class="copy-result-btn" id="' + copyId + '" title="Копировать результат">📋</button>' +
+      '<div class="value">' + score + '<span class="unit"> баллов</span></div>' +
+      '<div class="ref">' + scaleName + '</div>';
+    setupCopyButton(document.getElementById(copyId),
+      'EAT-26 · ' + scaleName + ': ' + score + ' баллов');
+  }
+
+  renderSubscale(dResult, 'Диетическое поведение', d.sum, 'eat26-d-copy-btn');
+  renderSubscale(bResult, 'Булимия и озабоченность едой', b.sum, 'eat26-b-copy-btn');
+  renderSubscale(oResult, 'Оральный контроль', o.sum, 'eat26-o-copy-btn');
+
+  // Сохранение в сводку
+  if (window.MedCore && window.MedCore.saveToSummary) {
+    MedCore.saveToSummary('eat26-total', 'EAT-26 (общий)', totalScore + ' из 78 — ' + totalLabel, '', totalCls);
+    MedCore.saveToSummary('eat26-d', 'EAT-26 · Диетическое', d.sum + ' баллов', '', 'ok');
+    MedCore.saveToSummary('eat26-b', 'EAT-26 · Булимия', b.sum + ' баллов', '', 'ok');
+    MedCore.saveToSummary('eat26-o', 'EAT-26 · Оральный контроль', o.sum + ' баллов', '', 'ok');
+  }
+}
+
+document.getElementById('eat26-calc-btn').addEventListener('click', calcEAT26);
+
+document.getElementById('eat26-reset-btn').addEventListener('click', function () {
+  document.querySelectorAll('#panel-eat26 input[type=radio]').forEach(function (r) {
+    r.checked = false;
+    r.closest('.radio-item').classList.remove('checked');
+  });
+  MedCore.showEmpty(document.getElementById('eat26-total-result'), 'Общий балл: ответьте на все 26 вопросов');
+  MedCore.showEmpty(document.getElementById('eat26-d-result'), 'Шкала диетического поведения');
+  MedCore.showEmpty(document.getElementById('eat26-b-result'), 'Шкала булимии и озабоченности едой');
+  MedCore.showEmpty(document.getElementById('eat26-o-result'), 'Шкала орального контроля');
+  clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
