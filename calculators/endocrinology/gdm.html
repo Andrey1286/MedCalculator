@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ГСД — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.qtitle {
+font-weight: 700;
+margin: 16px 0 8px;
+font-size: .92rem;
+color: var(--text);
+}
+.qtitle:first-child {
+margin-top: 0;
+}
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+}
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 16px;
+}
+.btn {
+flex: 1 1 200px;
+padding: 12px 16px;
+font-size: .95rem;
+font-weight: 600;
+border-radius: 10px;
+border: 1.5px solid transparent;
+cursor: pointer;
+transition: background .18s, transform .1s, box-shadow .18s;
+}
+.btn:active {
+transform: scale(.98);
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+.btn-primary:hover {
+box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.btn-secondary {
+background: var(--card);
+color: var(--text);
+border-color: var(--border);
+}
+.btn-secondary:hover {
+background: var(--info);
+}
+.banner {
+padding: 12px 14px;
+border-radius: 10px;
+margin-top: 12px;
+font-size: .9rem;
+}
+.banner.warn {
+background: var(--warn-bg);
+color: var(--warn);
+border-left: 4px solid var(--warn);
+}
+.banner.danger {
+background: var(--danger-bg);
+color: var(--danger);
+border-left: 4px solid var(--danger);
+}
+.banner.info {
+background: var(--info);
+color: var(--muted);
+border-left: 4px solid var(--border);
+}
+.reasons-list {
+margin: 8px 0;
+padding-left: 20px;
+font-size: .88rem;
+}
+.reasons-list li {
+margin-bottom: 4px;
+}
+.target-table {
+width: 100%;
+border-collapse: collapse;
+margin-top: 10px;
+font-size: .88rem;
+}
+.target-table th, .target-table td {
+padding: 8px 10px;
+text-align: left;
+border-bottom: 1px solid var(--border);
+}
+.target-table th {
+background: var(--info);
+font-weight: 700;
+}
+.target-table td:last-child {
+text-align: right;
+font-weight: 600;
+}
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>ГСД</h1>
+<p class="subtitle">Эндокринология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= ГСД ================= -->
+<div class="panel active panel-wide-result" id="panel-gdm">
+<h2>Гестационный сахарный диабет: диагностика и цели</h2>
+<p class="desc">Диагноз по ОГТТ с 75 г глюкозы + целевые значения гликемии при самоконтроле и НМГ</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">1. Срок и анамнез</div>
+<div class="grid">
+<div class="field">
+<label>Срок беременности (недель)</label>
+<input
+type="number"
+id="gdm-weeks"
+step="1"
+placeholder="Например, 26"
+data-min="4"
+data-max="42"
+>
+<div class="field-error" id="gdm-weeks-error"></div>
+</div>
+<div class="field">
+<label>ИМТ до беременности (кг/м²)</label>
+<input
+type="number"
+id="gdm-bmi"
+step="0.1"
+placeholder="Например, 24"
+data-min="10"
+data-max="80"
+>
+<div class="field-error" id="gdm-bmi-error"></div>
+<div class="hint">Необязательно; учитывается в рекомендациях</div>
+</div>
+</div>
+<div class="qtitle">2. ОГТТ с 75 г глюкозы (плазма, ммоль/л)</div>
+<div class="grid">
+<div class="field">
+<label>Натощак</label>
+<input
+type="number"
+id="gdm-fasting"
+step="0.1"
+placeholder="Например, 5.3"
+data-min="1"
+data-max="30"
+>
+<div class="field-error" id="gdm-fasting-error"></div>
+</div>
+<div class="field">
+<label>Через 1 час</label>
+<input
+type="number"
+id="gdm-h1"
+step="0.1"
+placeholder="Например, 10.2"
+data-min="1"
+data-max="30"
+>
+<div class="field-error" id="gdm-h1-error"></div>
+</div>
+<div class="field">
+<label>Через 2 часа</label>
+<input
+type="number"
+id="gdm-h2"
+step="0.1"
+placeholder="Например, 8.7"
+data-min="1"
+data-max="30"
+>
+<div class="field-error" id="gdm-h2-error"></div>
+</div>
+</div>
+<div class="hint">Пороги ГСД: натощак 5.1–6.9 · через 1 ч ≥10.0 · через 2 ч 8.5–11.0. Достаточно одного значения. Натощак ≥7.0 или через 2 ч ≥11.1 — манифестный СД, ОГТТ не проводят.</div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="gdm-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="gdm-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="gdm-result" style="position: relative;">
+<span class="empty-msg">Введите срок и значения ОГТТ, нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О диагностике и целевых значениях</summary>
+<div class="note-content">
+<p><strong>Диагностика (плазма венозной крови):</strong> натощак 5.1–6.9 · через 1 ч ≥10.0 · через 2 ч 8.5–11.0 — ГСД (любое одно значение). Натощак ≥7.0 или через 2 ч ≥11.1 — манифестный (прегестационный) СД.</p>
+<p><strong>Самоконтроль глюкометром при ГСД:</strong> натощак ≤5.1 · через 1 ч после еды ≤7.0 · через 2 ч после еды ≤6.7 ммоль/л. Измерения: натощак + после каждого основного приёма пищи, ежедневно до стойкой компенсации.</p>
+<p><strong>НМГ (непрерывное мониторирование глюкозы) при беременности:</strong> время в диапазоне 3.5–7.8 ммоль/л ≥95% · выше 7.8 — &lt;5% · ниже 3.5 — &lt;1%.</p>
+<p><strong>Если цели не достигнуты</strong> на диетотерапии за 1–2 недели — инсулинотерапия (подбор доз врачом). Метформин при беременности в РФ не рекомендован.</p>
+<p><strong>После родов:</strong> отмена инсулина, ОГТТ через 6–12 недель, далее скрининг СД 2 типа каждые 1–3 года; грудное вскармливание приветствуется.</p>
+<p><strong>Важно:</strong> калькулятор справочный. Тактику ведения беременности и родоразрешения определяет акушер-гинеколог совместно с эндокринологом.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+// Очистка сводки
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['gdm'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+} catch (e) {
+alert('Не удалось скопировать');
+}
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+}).catch(function () {
+fallbackCopy(text, btn);
+});
+} else {
+fallbackCopy(text, btn);
+}
+});
+}
+
+// Основной расчёт
+function calcGDM() {
+var weeks = MedCore.num('gdm-weeks');
+var fasting = MedCore.num('gdm-fasting');
+var h1 = MedCore.num('gdm-h1');
+var h2 = MedCore.num('gdm-h2');
+var bmi = MedCore.num('gdm-bmi');
+var el = document.getElementById('gdm-result');
+
+if (!weeks || weeks < 4 || weeks > 42) {
+MedCore.showEmpty(el, 'Введите срок беременности (4–42 недели)');
+clearSummary();
+return;
+}
+if (!fasting) {
+MedCore.showEmpty(el, 'Введите глюкозу натощак');
+clearSummary();
+return;
+}
+if (fasting < 7.0 && isNaN(h1) && isNaN(h2)) {
+MedCore.showEmpty(el, 'Введите значения через 1 и 2 часа после нагрузки (ОГТТ с 75 г глюкозы)');
+clearSummary();
+return;
+}
+
+var ogttText = 'ОГТТ: натощак ' + fasting;
+if (!isNaN(h1)) ogttText += ', 1 ч — ' + h1;
+if (!isNaN(h2)) ogttText += ', 2 ч — ' + h2;
+ogttText += ' ммоль/л · срок ' + weeks + ' нед.';
+
+var diagnosis, cls;
+var recs = [];
+var banners = '';
+
+if (fasting >= 7.0 || (!isNaN(h2) && h2 >= 11.1)) {
+diagnosis = 'Манифестный (прегестационный) СД';
+cls = 'danger';
+recs.push('Это не ГСД: вероятен диабет, существовавший до беременности. Срочная консультация эндокринолога.');
+recs.push('Инсулинотерапия без промедления; целевые значения строже, чем при ГСД, определяются эндокринологом индивидуально.');
+recs.push('Самоконтроль глюкометром ежедневно: натощак, перед едой и после еды; при НМГ — время в диапазоне 3.5–7.8 ммоль/л ≥95%.');
+recs.push('Оценка состояния плода и глазного дна, планирование родоразрешения — по протоколам прегестационного СД.');
+banners = '<div class="banner danger">⚠ Натощак ≥7.0 или через 2 ч ≥11.1 ммоль/л — критерии манифестного СД. ОГТТ при таких значениях не проводят, нужна срочная очная оценка.</div>';
+} else if (fasting >= 5.1 || (!isNaN(h1) && h1 >= 10.0) || (!isNaN(h2) && h2 >= 8.5)) {
+diagnosis = 'Гестационный сахарный диабет (ГСД)';
+cls = 'warn';
+recs.push('Диетотерапия: ограничение лёгких углеводов, 3 основных приёма пищи + 2–3 перекуса; голодание недопустимо.');
+recs.push('Физическая активность: ходьба 15–30 мин после еды при отсутствии акушерских противопоказаний.');
+recs.push('Самоконтроль глюкометром (плазменный калибр): натощак ≤5.1 · через 1 ч после еды ≤7.0 · через 2 ч после еды ≤6.7 ммоль/л. Дневник гликемий ежедневно.');
+recs.push('При НМГ (непрерывное мониторирование): время в диапазоне 3.5–7.8 ммоль/л ≥95% · выше 7.8 — <5% · ниже 3.5 — <1%.');
+recs.push('Если цели не достигнуты за 1–2 недели диетотерапии — инсулинотерапия (подбор доз врачом); метформин при беременности в РФ не рекомендован.');
+recs.push('Наблюдение за плодом: фетометрия, допплерометрия, КТГ по акушерскому протоколу; ГСД сам по себе не показание к родоразрешению до 39 нед. при компенсации.');
+recs.push('После родов: отмена инсулина, ОГТТ через 6–12 недель, далее скрининг СД 2 типа каждые 1–3 года.');
+if (!isNaN(bmi) && bmi >= 30) {
+banners = '<div class="banner warn">⚠ ИМТ до беременности ≥30: дополнительный риск инсулинорезистентности и осложнений — контроль прибавки массы тела по триместрам.</div>';
+}
+} else {
+diagnosis = 'Норма показателей ОГТТ';
+cls = 'ok';
+recs.push('Значения ОГТТ в пределах нормы: ГСД не диагностирован.');
+recs.push('Питание и наблюдение — по обычному протоколу беременности.');
+if (weeks < 24) {
+recs.push('Тест выполнен до 24 недель: при факторах риска (ИМТ ≥25, ГСД в анамнезе, крупный плод ранее, семейный анамнез СД) повторите ОГТТ в 24–28 недель.');
+banners = '<div class="banner info">Скрининг до 24 недель не исключает ГСД: стандартный ОГТТ проводят в 24–28 недель.</div>';
+}
+}
+
+var recsHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Рекомендации:</div><ul class="reasons-list">';
+recs.forEach(function (r) {
+recsHtml += '<li>' + r + '</li>';
+});
+recsHtml += '</ul>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="gdm-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value" style="font-size: 1.4rem; line-height: 1.3;">' + diagnosis + '</div>' +
+'<div class="ref">' + ogttText + '</div>' +
+recsHtml + banners;
+
+// Кнопка копирования
+var copyText = 'ГСД: ' + diagnosis + '\n' + ogttText + '\nРекомендации:\n' +
+recs.map(function (r) { return '• ' + r; }).join('\n');
+setupCopyButton(document.getElementById('gdm-copy-btn'), copyText);
+
+// Сохранение в сводку
+if (window.MedCore && window.MedCore.saveToSummary) {
+var summaryText = diagnosis + ' · натощак ' + fasting;
+if (!isNaN(h1)) summaryText += ', 1 ч ' + h1;
+if (!isNaN(h2)) summaryText += ', 2 ч ' + h2;
+MedCore.saveToSummary('gdm', 'ГСД (ОГТТ)', summaryText, '', cls);
+}
+}
+
+// Обработчики
+document.getElementById('gdm-calc-btn').addEventListener('click', calcGDM);
+
+document.getElementById('gdm-reset-btn').addEventListener('click', function () {
+document.getElementById('gdm-weeks').value = '';
+document.getElementById('gdm-bmi').value = '';
+document.getElementById('gdm-fasting').value = '';
+document.getElementById('gdm-h1').value = '';
+document.getElementById('gdm-h2').value = '';
+MedCore.showEmpty(document.getElementById('gdm-result'), 'Введите срок и значения ОГТТ, нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
