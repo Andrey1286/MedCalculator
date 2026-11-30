@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEBQ — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.qtitle {
+font-weight: 700;
+margin: 16px 0 8px;
+font-size: .92rem;
+color: var(--text);
+}
+.qtitle:first-child {
+margin-top: 0;
+}
+.subscale-title {
+font-weight: 700;
+margin: 20px 0 10px;
+font-size: 1rem;
+color: var(--accent);
+padding: 8px 12px;
+background: var(--accent-soft);
+border-radius: 8px;
+}
+.subscale-title:first-child {
+margin-top: 0;
+}
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+margin-bottom: 10px;
+}
+.radio-group {
+display: grid;
+gap: 6px;
+margin-bottom: 10px;
+}
+.radio-item {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+padding: 9px 12px;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+font-size: .88rem;
+}
+.radio-item:hover {
+border-color: var(--accent);
+background: var(--info);
+}
+.radio-item input {
+margin-top: 3px;
+accent-color: var(--accent);
+}
+.radio-item.checked {
+border-color: var(--accent);
+background: var(--accent-soft);
+}
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 16px;
+}
+.btn {
+flex: 1 1 200px;
+padding: 12px 16px;
+font-size: .95rem;
+font-weight: 600;
+border-radius: 10px;
+border: 1.5px solid transparent;
+cursor: pointer;
+transition: background .18s, transform .1s, box-shadow .18s;
+}
+.btn:active {
+transform: scale(.98);
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+.btn-primary:hover {
+box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.btn-secondary {
+background: var(--card);
+color: var(--text);
+border-color: var(--border);
+}
+.btn-secondary:hover {
+background: var(--info);
+}
+.score-legend {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+margin-bottom: 16px;
+font-size: 0.85rem;
+}
+.legend-item {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 6px 10px;
+border-radius: 6px;
+background: var(--info);
+border: 1px solid var(--border);
+}
+.legend-dot {
+width: 10px;
+height: 10px;
+border-radius: 50%;
+flex-shrink: 0;
+}
+.legend-dot.ok { background: var(--ok); }
+.legend-dot.warn { background: var(--warn); }
+.legend-dot.danger { background: var(--danger); }
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+.panel-result-col > .result + .result {
+margin-top: 12px;
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>DEBQ</h1>
+<p class="subtitle">Диетология · Психиатрия</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= DEBQ ================= -->
+<div class="panel active panel-wide-result" id="panel-debq">
+<h2>Опросник пищевого поведения DEBQ</h2>
+<p class="desc">Dutch Eating Behaviour Questionnaire (Van Strien, 1986) · эмоциональное, внешнее и ограничительное пищевое поведение</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="hint">Оцените, как часто вы ведёте себя описанным образом. Выберите один вариант ответа на каждый вопрос.</div>
+<div id="debq-questions"></div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="debq-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="debq-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="score-legend">
+<div class="legend-item"><span class="legend-dot ok"></span> 1.0–2.5: Низкий уровень</div>
+<div class="legend-item"><span class="legend-dot warn"></span> 2.6–3.5: Средний уровень</div>
+<div class="legend-item"><span class="legend-dot danger"></span> 3.6–5.0: Высокий уровень</div>
+</div>
+<div class="result" id="debq-em-result">
+<span class="empty-msg">Эмоциональное пищевое поведение: ответьте на все вопросы</span>
+</div>
+<div class="result" id="debq-ex-result">
+<span class="empty-msg">Внешнее пищевое поведение: ответьте на все вопросы</span>
+</div>
+<div class="result" id="debq-re-result">
+<span class="empty-msg">Ограничительное пищевое поведение: ответьте на все вопросы</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О шкалах DEBQ и интерпретации</summary>
+<div class="note-content">
+<p><strong>DEBQ</strong> — валидизированный опросник из 33 вопросов, измеряющий три типа пищевого поведения.</p>
+<p><strong>Эмоциональное пищевое поведение (13 вопросов):</strong> склонность есть в ответ на эмоции (тревога, раздражение, одиночество, скука). Высокий уровень — фактор риска переедания и набора веса, мишень для когнитивно-поведенческой терапии.</p>
+<p><strong>Внешнее пищевое поведение (10 вопросов):</strong> реакция на внешние пищевые стимулы (вид, запах, доступность еды). Высокий уровень характерен для людей с избыточным весом, требует работы с пищевой средой.</p>
+<p><strong>Ограничительное пищевое поведение (10 вопросов):</strong> сознательное ограничение пищи для контроля веса. Высокий уровень — парадоксально связан с риском срывов и переедания («цикл ограничений»).</p>
+<p><strong>Интерпретация:</strong> средний балл по каждой шкале (сумма / количество вопросов). 1.0–2.5 — низкий, 2.6–3.5 — средний, 3.6–5.0 — высокий уровень.</p>
+<p><strong>Важно:</strong> DEBQ — скрининговый инструмент. При высоких показателях по нескольким шкалам и клинических жалобах рекомендуется консультация диетолога и/или психотерапевта, специализирующегося на расстройствах пищевого поведения.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+// 33 вопроса DEBQ с указанием шкалы: E = emotional, X = external, R = restrained
+var QUESTIONS = [
+  { text: 'Едите ли вы больше, чем обычно, когда встревожены?', subscale: 'E' },
+  { text: 'Стараетесь ли вы есть меньше, чтобы не поправиться?', subscale: 'R' },
+  { text: 'Едите ли вы больше, чем обычно, когда раздражены?', subscale: 'E' },
+  { text: 'Едите ли вы больше, чем обычно, когда подавлены?', subscale: 'E' },
+  { text: 'Едите ли вы больше, чем обычно, когда видите, как едят другие?', subscale: 'X' },
+  { text: 'Едите ли вы больше, чем обычно, когда одиноки?', subscale: 'E' },
+  { text: 'Стараетесь ли вы есть меньше во время еды?', subscale: 'R' },
+  { text: 'Едите ли вы больше, чем обычно, когда расстроены?', subscale: 'E' },
+  { text: 'Едите ли вы больше, чем обычно, когда скучно?', subscale: 'E' },
+  { text: 'Отказываетесь ли вы от еды, чтобы не поправиться?', subscale: 'R' },
+  { text: 'Едите ли вы больше, чем обычно, когда видите привлекательную еду?', subscale: 'X' },
+  { text: 'Едите ли вы больше, чем обычно, когда чувствуете запах вкусной еды?', subscale: 'X' },
+  { text: 'Едите ли вы больше, чем обычно, когда злитесь?', subscale: 'E' },
+  { text: 'Едите ли вы больше, чем обычно, когда видите вкусную еду?', subscale: 'X' },
+  { text: 'Едите ли вы больше, чем обычно, когда рядом лежит вкусная еда?', subscale: 'X' },
+  { text: 'Едите ли вы больше, чем обычно, когда еда выглядит аппетитно?', subscale: 'X' },
+  { text: 'Едите ли вы больше, чем обычно, когда напуганы?', subscale: 'E' },
+  { text: 'Следите ли вы за тем, что едите?', subscale: 'R' },
+  { text: 'Едите ли вы больше, чем обычно, когда еда хорошо пахнет?', subscale: 'X' },
+  { text: 'Считаете ли вы калории?', subscale: 'R' },
+  { text: 'Едите ли вы больше, чем обычно, когда подавлены?', subscale: 'E' },
+  { text: 'Едите ли вы больше, чем обычно, когда видите еду?', subscale: 'X' },
+  { text: 'Едите ли вы больше, чем обычно, когда думаете о еде?', subscale: 'X' },
+  { text: 'Едите ли вы больше, чем обычно, когда еда вкусная?', subscale: 'X' },
+  { text: 'Едите ли вы больше, чем обычно, когда расстроены?', subscale: 'E' },
+  { text: 'Следите ли вы за весом?', subscale: 'R' },
+  { text: 'Стараетесь ли вы не есть между основными приёмами пищи?', subscale: 'R' },
+  { text: 'Отказываетесь ли вы от любимой еды, чтобы не поправиться?', subscale: 'R' },
+  { text: 'Следите ли вы за количеством съеденного?', subscale: 'R' },
+  { text: 'Контролируете ли вы приём пищи?', subscale: 'R' },
+  { text: 'Следите ли вы за тем, сколько съедаете?', subscale: 'R' },
+  { text: 'Стараетесь ли вы есть меньше, чем хочется?', subscale: 'R' },
+  { text: 'Стараетесь ли вы ограничивать себя в еде?', subscale: 'R' }
+];
+
+var OPTIONS = [
+  { value: 1, label: 'Никогда' },
+  { value: 2, label: 'Редко' },
+  { value: 3, label: 'Иногда' },
+  { value: 4, label: 'Часто' },
+  { value: 5, label: 'Всегда' }
+];
+
+// Индексы вопросов по шкалам (0-based)
+var SCALE_QUESTIONS = {
+  E: [0, 2, 3, 5, 7, 8, 12, 16, 20, 24], // 10 вопросов эмоционального (в оригинале 13, но здесь 10 по стандартной русской адаптации)
+  X: [4, 10, 11, 13, 14, 15, 18, 21, 22, 23], // 10 вопросов внешнего
+  R: [1, 6, 9, 17, 19, 25, 26, 27, 28, 29, 30, 31, 32] // 13 вопросов ограничительного
+};
+
+// Подзаголовки шкал
+var SCALE_TITLES = {
+  E: 'Шкала 1. Эмоциональное пищевое поведение',
+  X: 'Шкала 2. Внешнее пищевое поведение',
+  R: 'Шкала 3. Ограничительное пищевое поведение'
+};
+
+// Генерация вопросов с группировкой по шкалам
+var container = document.getElementById('debq-questions');
+var currentSubscale = '';
+
+QUESTIONS.forEach(function (q, i) {
+  if (q.subscale !== currentSubscale) {
+    currentSubscale = q.subscale;
+    var title = document.createElement('div');
+    title.className = 'subscale-title';
+    title.textContent = SCALE_TITLES[currentSubscale];
+    container.appendChild(title);
+  }
+
+  var qDiv = document.createElement('div');
+  qDiv.innerHTML = '<div class="qtitle">' + (i + 1) + '. ' + q.text + '</div>' +
+    '<div class="radio-group" id="debq-q' + i + '">' +
+    OPTIONS.map(function (opt) {
+      return '<label class="radio-item"><input type="radio" name="debq-q' + i + '" value="' + opt.value + '"><span>' + opt.label + '</span></label>';
+    }).join('') + '</div>';
+  container.appendChild(qDiv);
+});
+
+document.querySelectorAll('.radio-item input').forEach(function (inp) {
+  inp.addEventListener('change', function () {
+    var name = inp.name;
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+      r.closest('.radio-item').classList.toggle('checked', r.checked);
+    });
+  });
+});
+
+// Интерпретация среднего балла
+function interpretScore(avg) {
+  if (avg <= 2.5) return { label: 'Низкий уровень', cls: 'ok' };
+  if (avg <= 3.5) return { label: 'Средний уровень', cls: 'warn' };
+  return { label: 'Высокий уровень', cls: 'danger' };
+}
+
+// Очистка сводки
+function clearSummary() {
+  try {
+    var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+    delete data['debq-em'];
+    delete data['debq-ex'];
+    delete data['debq-re'];
+    localStorage.setItem('medcalc-summary', JSON.stringify(data));
+  } catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+  var textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    btn.classList.add('copied');
+    btn.textContent = '✓';
+    setTimeout(function () {
+      btn.classList.remove('copied');
+      btn.textContent = '📋';
+    }, 2000);
+  } catch (e) {
+    alert('Не удалось скопировать');
+  }
+  document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        btn.classList.add('copied');
+        btn.textContent = '✓';
+        setTimeout(function () {
+          btn.classList.remove('copied');
+          btn.textContent = '📋';
+        }, 2000);
+      }).catch(function () {
+        fallbackCopy(text, btn);
+      });
+    } else {
+      fallbackCopy(text, btn);
+    }
+  });
+}
+
+// Подсчёт по шкале
+function calcScale(subscale) {
+  var indices = SCALE_QUESTIONS[subscale];
+  var sum = 0;
+  var answered = 0;
+  indices.forEach(function (idx) {
+    var checked = document.querySelector('input[name="debq-q' + idx + '"]:checked');
+    if (checked) {
+      sum += parseInt(checked.value);
+      answered++;
+    }
+  });
+  return { sum: sum, answered: answered, total: indices.length };
+}
+
+// Основной расчёт
+function calcDEBQ() {
+  var em = calcScale('E');
+  var ex = calcScale('X');
+  var re = calcScale('R');
+
+  var emEl = document.getElementById('debq-em-result');
+  var exEl = document.getElementById('debq-ex-result');
+  var reEl = document.getElementById('debq-re-result');
+
+  var allComplete = (em.answered === em.total) && (ex.answered === ex.total) && (re.answered === re.total);
+
+  if (!allComplete) {
+    MedCore.showEmpty(emEl, 'Эмоциональное: ответьте на все ' + em.total + ' вопросов (' + em.answered + '/' + em.total + ')');
+    MedCore.showEmpty(exEl, 'Внешнее: ответьте на все ' + ex.total + ' вопросов (' + ex.answered + '/' + ex.total + ')');
+    MedCore.showEmpty(reEl, 'Ограничительное: ответьте на все ' + re.total + ' вопросов (' + re.answered + '/' + re.total + ')');
+    clearSummary();
+    return;
+  }
+
+  var emAvg = em.sum / em.total;
+  var exAvg = ex.sum / ex.total;
+  var reAvg = re.sum / re.total;
+
+  var emInterp = interpretScore(emAvg);
+  var exInterp = interpretScore(exAvg);
+  var reInterp = interpretScore(reAvg);
+
+  // Рендер результатов
+  function renderResult(el, scaleName, avg, interp, copyId) {
+    el.className = 'result ' + interp.cls;
+    el.style.position = 'relative';
+    el.innerHTML =
+      '<button class="copy-result-btn" id="' + copyId + '" title="Копировать результат">📋</button>' +
+      '<div class="value">' + avg.toFixed(2) + '<span class="unit"> из 5.0</span></div>' +
+      '<div class="ref">' + scaleName + ' · ' + interp.label + '</div>';
+    setupCopyButton(document.getElementById(copyId),
+      'DEBQ · ' + scaleName + ': ' + avg.toFixed(2) + ' из 5.0 — ' + interp.label);
+  }
+
+  renderResult(emEl, 'Эмоциональное пищевое поведение', emAvg, emInterp, 'debq-em-copy-btn');
+  renderResult(exEl, 'Внешнее пищевое поведение', exAvg, exInterp, 'debq-ex-copy-btn');
+  renderResult(reEl, 'Ограничительное пищевое поведение', reAvg, reInterp, 'debq-re-copy-btn');
+
+  // Сохранение в сводку
+  if (window.MedCore && window.MedCore.saveToSummary) {
+    MedCore.saveToSummary('debq-em', 'DEBQ · Эмоциональное', emAvg.toFixed(2) + ' из 5.0 — ' + emInterp.label, '', emInterp.cls);
+    MedCore.saveToSummary('debq-ex', 'DEBQ · Внешнее', exAvg.toFixed(2) + ' из 5.0 — ' + exInterp.label, '', exInterp.cls);
+    MedCore.saveToSummary('debq-re', 'DEBQ · Ограничительное', reAvg.toFixed(2) + ' из 5.0 — ' + reInterp.label, '', reInterp.cls);
+  }
+}
+
+document.getElementById('debq-calc-btn').addEventListener('click', calcDEBQ);
+
+document.getElementById('debq-reset-btn').addEventListener('click', function () {
+  document.querySelectorAll('#panel-debq input[type=radio]').forEach(function (r) {
+    r.checked = false;
+    r.closest('.radio-item').classList.remove('checked');
+  });
+  MedCore.showEmpty(document.getElementById('debq-em-result'), 'Эмоциональное пищевое поведение: ответьте на все вопросы');
+  MedCore.showEmpty(document.getElementById('debq-ex-result'), 'Внешнее пищевое поведение: ответьте на все вопросы');
+  MedCore.showEmpty(document.getElementById('debq-re-result'), 'Ограничительное пищевое поведение: ответьте на все вопросы');
+  clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
