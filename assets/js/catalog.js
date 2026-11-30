@@ -48,6 +48,7 @@ var CATALOG = [
 
   // Диетология
   { id: 'calories', title: 'Калории/БЖУ', description: 'Норма калорий и макронутриентов по Миффлину–Сан Жеору', category: 'Диетология', file: 'calculators/dietology/calories.html', comingSoon: false, tags: 'калории бжу белки жиры углеводы похудение набор массы mifflin st jeor bmr tdee nutrition diet weight loss gain macros' },
+  { id: 'debq', title: 'DEBQ', description: 'Эмоциональное, внешнее и ограничительное пищевое поведение', category: 'Диетология', file: 'calculators/dietology/debq.html', comingSoon: false, tags: 'debq пищевое поведение переедание эмоциональное внешнее ограничительное ван стрин van strien eating behavior emotional external restrained eating disorder рпп ожирение' },
 
   // Антикоагулянты
   { id: 'noac', title: 'НОАК при ФП', description: 'Подбор дозы при фибрилляции предсердий с учётом СКФ, возраста и веса', category: 'Антикоагулянты', file: 'calculators/anticoagulants/noac.html', comingSoon: false, tags: 'ноак doac ривароксабан апиксабан дабигатран эдоксабан фп антикоагулянт почки rivaroxaban apixaban dabigatran edoxaban anticoagulant afib dose adjustment renal' },
@@ -59,5 +60,6 @@ var CATALOG = [
   // Психиатрия
   { id: 'gad7', title: 'GAD-7', description: 'Скрининг генерализованного тревожного расстройства', category: 'Психиатрия', file: 'calculators/psychiatry/gad7.html', comingSoon: false, tags: 'тревога гтр gad7 anxiety generalized disorder скрининг психиатрия psychiatry mental health' },
   { id: 'hads', title: 'HADS', description: 'Госпитальная шкала тревоги и депрессии', category: 'Психиатрия', file: 'calculators/psychiatry/hads.html', comingSoon: false, tags: 'тревога депрессия hads госпитальная шкала anxiety depression screening психиатрия psychiatry mental health' },
-  { id: 'beck', title: 'Опросник Бека', description: 'Тревога (BAI) и депрессия (BDI)', category: 'Психиатрия', file: 'calculators/psychiatry/beck.html', comingSoon: false, tags: 'тревога депрессия бэк бек bai bdi опросник шкала суицид anxiety depression screening психиатрия psychiatry mental health beck inventory' }
+  { id: 'beck', title: 'Опросник Бека', description: 'Тревога (BAI) и депрессия (BDI)', category: 'Психиатрия', file: 'calculators/psychiatry/beck.html', comingSoon: false, tags: 'тревога депрессия бэк бек bai bdi опросник шкала суицид anxiety depression screening психиатрия psychiatry mental health beck inventory' },
+  { id: 'debq-psy', title: 'DEBQ', description: 'Эмоциональное, внешнее и ограничительное пищевое поведение', category: 'Психиатрия', file: 'calculators/dietology/debq.html', comingSoon: false, tags: 'debq пищевое поведение переедание эмоциональное внешнее ограничительное ван стрин van strien eating behavior emotional external restrained eating disorder рпп психология psychiatry' }
 ];
