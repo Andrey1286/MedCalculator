@@ -1,1 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Child-Pugh — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.qtitle {
+font-weight: 700;
+margin: 16px 0 8px;
+font-size: .92rem;
+color: var(--text);
+}
+.qtitle:first-child {
+margin-top: 0;
+}
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+}
+.input-with-unit {
+display: flex;
+flex-direction: column;
+gap: 4px;
+width: 100%;
+}
+.input-with-unit input[type="number"] {
+width: 100%;
+border-radius: 8px;
+border: 1.5px solid var(--border);
+}
+.unit-select {
+width: 100%;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+background: var(--info);
+color: var(--text);
+font-size: 0.78rem;
+font-weight: 600;
+font-family: inherit;
+padding: 6px 10px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+}
+.unit-select:hover { background: var(--accent-soft); }
+.unit-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.checks {
+display: grid;
+gap: 8px;
+}
+.check {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 14px;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+user-select: none;
+font-size: .88rem;
+}
+.check:hover {
+border-color: var(--accent);
+background: var(--info);
+}
+.check input {
+display: none;
+}
+.check .box {
+width: 20px;
+height: 20px;
+border: 2px solid var(--border);
+border-radius: 5px;
+flex-shrink: 0;
+display: grid;
+place-items: center;
+transition: all .18s;
+position: relative;
+}
+.check .box::after {
+content: '';
+width: 10px;
+height: 6px;
+border-left: 2.5px solid #fff;
+border-bottom: 2.5px solid #fff;
+transform: rotate(-45deg) scale(0);
+transition: transform .18s;
+margin-top: -3px;
+}
+.check input:checked + .box {
+background: var(--accent);
+border-color: var(--accent);
+}
+.check input:checked + .box::after {
+transform: rotate(-45deg) scale(1);
+}
+.check input:checked ~ .lbl {
+font-weight: 600;
+color: var(--text);
+}
+.check .lbl {
+color: var(--muted);
+transition: color .18s;
+}
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 16px;
+}
+.btn {
+flex: 1 1 200px;
+padding: 12px 16px;
+font-size: .95rem;
+font-weight: 600;
+border-radius: 10px;
+border: 1.5px solid transparent;
+cursor: pointer;
+transition: background .18s, transform .1s, box-shadow .18s;
+}
+.btn:active {
+transform: scale(.98);
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+.btn-primary:hover {
+box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.btn-secondary {
+background: var(--card);
+color: var(--text);
+border-color: var(--border);
+}
+.btn-secondary:hover {
+background: var(--info);
+}
+.score-table {
+width: 100%;
+border-collapse: collapse;
+margin-top: 10px;
+font-size: .88rem;
+}
+.score-table th, .score-table td {
+padding: 8px 10px;
+text-align: left;
+border-bottom: 1px solid var(--border);
+}
+.score-table th {
+background: var(--info);
+font-weight: 700;
+}
+.score-table td:last-child {
+text-align: right;
+font-weight: 600;
+}
+.score-table tr.highlight {
+background: var(--accent-soft);
+}
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>Child-Pugh</h1>
+<p class="subtitle">Гепатология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= Child-Pugh ================= -->
+<div class="panel active panel-wide-result" id="panel-child-pugh">
+<h2>Шкала Child-Pugh</h2>
+<p class="desc">Оценка тяжести цирроза печени, прогноз выживаемости и тактика</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">1. Лабораторные показатели</div>
+<div class="grid">
+<div class="field">
+<label>Общий билирубин</label>
+<div class="input-with-unit">
+<input
+type="number"
+id="cp-bili"
+step="0.1"
+placeholder="Например, 45"
+data-min="0"
+data-max="1000"
+>
+<select class="unit-select" id="cp-bili-unit">
+<option value="umol" selected>мкмоль/л</option>
+<option value="mgdl">мг/дл</option>
+</select>
+</div>
+<div class="field-error" id="cp-bili-error"></div>
+</div>
+<div class="field">
+<label>Альбумин (г/л)</label>
+<input
+type="number"
+id="cp-alb"
+step="1"
+placeholder="Например, 32"
+data-min="10"
+data-max="60"
+>
+<div class="field-error" id="cp-alb-error"></div>
+</div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="field">
+<label>МНО</label>
+<input
+type="number"
+id="cp-inr"
+step="0.01"
+placeholder="Например, 1.5"
+data-min="0.8"
+data-max="10"
+>
+<div class="field-error" id="cp-inr-error"></div>
+<div class="hint">Если есть только ПТИ (%) — введите в поле МНО, калькулятор пересчитает</div>
+</div>
+</div>
+<div class="qtitle">2. Клинические признаки</div>
+<div class="field">
+<label>Асцит</label>
+<select id="cp-ascites">
+<option value="1">Нет</option>
+<option value="2">Лёгкий/умеренный (контролируется диуретиками)</option>
+<option value="3">Тяжёлый/рефрактерный</option>
+</select>
+</div>
+<div class="field" style="margin-top:10px">
+<label>Печёночная энцефалопатия</label>
+<select id="cp-enceph">
+<option value="1">Нет</option>
+<option value="2">I–II стадии (минимальная/лёгкая)</option>
+<option value="3">III–IV стадии (тяжёлая/кома)</option>
+</select>
+</div>
+<div class="checks" style="margin-top:14px">
+<label class="check"><input type="checkbox" id="cp-pbc"><span class="box"></span><span class="lbl">Первичный билиарный холангит (ПБХ) или первичный склерозирующий холангит (ПСХ)</span></label>
+</div>
+<div class="hint">При ПБХ/ПСХ пороги билирубина выше: &lt;68 мкмоль/л (1 балл), 68–170 (2 балла), &gt;170 (3 балла).</div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="cp-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="cp-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="cp-result" style="position: relative;">
+<span class="empty-msg">Введите данные и нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О шкале Child-Pugh</summary>
+<div class="note-content">
+<p><strong>Класс A (5–6 баллов):</strong> компенсированный цирроз. 1-летняя выживаемость ~100%, 2-летняя ~85%. Плановые операции допустимы. Трансплантация обычно не требуется.</p>
+<p><strong>Класс B (7–9 баллов):</strong> субкомпенсация. 1-летняя выживаемость ~80%, 2-летняя ~60%. Осторожность с операциями, рассмотрение трансплантации.</p>
+<p><strong>Класс C (10–15 баллов):</strong> декомпенсация. 1-летняя выживаемость ~45%, 2-летняя ~35%. Большинство операций противопоказаны. Показана оценка для трансплантации печени.</p>
+<p><strong>Важно:</strong> шкала ориентировочная. Окончательное решение о тактике принимается с учётом MELD, клинической картины и сопутствующих заболеваний.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
+// Стилизация чекбоксов
+document.querySelectorAll('.check input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+inp.closest('.check').classList.toggle('checked', inp.checked);
+});
+});
+
+// Очистка сводки
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['child-pugh'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+} catch (e) {
+alert('Не удалось скопировать');
+}
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+}).catch(function () {
+fallbackCopy(text, btn);
+});
+} else {
+fallbackCopy(text, btn);
+}
+});
+}
+
+// Основной расчёт
+function calcChildPugh() {
+var biliRaw = MedCore.num('cp-bili');
+var biliUnit = document.getElementById('cp-bili-unit').value;
+var alb = MedCore.num('cp-alb');
+var inr = MedCore.num('cp-inr');
+var ascites = parseInt(document.getElementById('cp-ascites').value);
+var enceph = parseInt(document.getElementById('cp-enceph').value);
+var pbc = document.getElementById('cp-pbc').checked;
+var el = document.getElementById('cp-result');
+
+if (!biliRaw || !alb || !inr) {
+MedCore.showEmpty(el, 'Введите билирубин, альбумин и МНО');
+clearSummary();
+return;
+}
+
+// Конвертация билирубина в мкмоль/л
+var bili = (biliUnit === 'umol') ? biliRaw : biliRaw * 17.1;
+
+// Если МНО > 10, считаем что введён ПТИ
+var inrFinal = inr;
+if (inr > 10) {
+inrFinal = 100 / inr; // ПТИ → МНО
+}
+
+// Оценка билирубина
+var biliScore;
+if (pbc) {
+if (bili < 68) biliScore = 1;
+else if (bili <= 170) biliScore = 2;
+else biliScore = 3;
+} else {
+if (bili < 34) biliScore = 1;
+else if (bili <= 50) biliScore = 2;
+else biliScore = 3;
+}
+
+// Оценка альбумина
+var albScore;
+if (alb > 35) albScore = 1;
+else if (alb >= 28) albScore = 2;
+else albScore = 3;
+
+// Оценка МНО
+var inrScore;
+if (inrFinal < 1.7) inrScore = 1;
+else if (inrFinal <= 2.3) inrScore = 2;
+else inrScore = 3;
+
+var totalScore = biliScore + albScore + inrScore + ascites + enceph;
+
+// Класс
+var cls, classLabel, survival1y, survival2y, advice;
+if (totalScore <= 6) {
+cls = 'ok';
+classLabel = 'A';
+survival1y = '~100%';
+survival2y = '~85%';
+advice = 'Компенсированный цирроз. Плановые операции допустимы. Трансплантация обычно не требуется. Наблюдение у гепатолога.';
+} else if (totalScore <= 9) {
+cls = 'warn';
+classLabel = 'B';
+survival1y = '~80%';
+survival2y = '~60%';
+advice = 'Субкомпенсация. Осторожность с операциями (риск декомпенсации). Рассмотреть оценку для трансплантации печени. Лечение осложнений цирроза.';
+} else {
+cls = 'danger';
+classLabel = 'C';
+survival1y = '~45%';
+survival2y = '~35%';
+advice = 'Декомпенсация. Большинство операций противопоказаны (риск летальности >50%). Показана срочная оценка для трансплантации печени (MELD). Лечение осложнений: асцит, энцефалопатия, кровотечения.';
+}
+
+// Таблица баллов
+var tableHtml = '<table class="score-table">' +
+'<tr><th>Параметр</th><th>Значение</th><th>Баллы</th></tr>' +
+'<tr class="' + (biliScore > 1 ? 'highlight' : '') + '"><td>Билирубин</td><td>' + bili.toFixed(1) + ' мкмоль/л' + (pbc ? ' (ПБХ/ПСХ)' : '') + '</td><td>' + biliScore + '</td></tr>' +
+'<tr class="' + (albScore > 1 ? 'highlight' : '') + '"><td>Альбумин</td><td>' + alb + ' г/л</td><td>' + albScore + '</td></tr>' +
+'<tr class="' + (inrScore > 1 ? 'highlight' : '') + '"><td>МНО</td><td>' + inrFinal.toFixed(2) + '</td><td>' + inrScore + '</td></tr>' +
+'<tr class="' + (ascites > 1 ? 'highlight' : '') + '"><td>Асцит</td><td>' + document.getElementById('cp-ascites').options[document.getElementById('cp-ascites').selectedIndex].text + '</td><td>' + ascites + '</td></tr>' +
+'<tr class="' + (enceph > 1 ? 'highlight' : '') + '"><td>Энцефалопатия</td><td>' + document.getElementById('cp-enceph').options[document.getElementById('cp-enceph').selectedIndex].text + '</td><td>' + enceph + '</td></tr>' +
+'<tr><th>Итого</th><th></th><th>' + totalScore + '</th></tr>' +
+'</table>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="cp-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">Класс ' + classLabel + '<span class="unit"> (' + totalScore + ' баллов)</span></div>' +
+'<div class="ref">1-летняя выживаемость: ' + survival1y + ' · 2-летняя: ' + survival2y + '</div>' +
+tableHtml +
+'<div class="ref" style="margin-top: 10px; font-size: .88rem; color: var(--muted);">' + advice + '</div>';
+
+// Кнопка копирования
+var copyText = 'Child-Pugh: класс ' + classLabel + ' (' + totalScore + ' баллов)\n' +
+'1-летняя выживаемость: ' + survival1y + ', 2-летняя: ' + survival2y + '\n' +
+'Билирубин: ' + bili.toFixed(1) + ' мкмоль/л (' + biliScore + ' балл' + (biliScore > 1 ? 'а' : '') + ')\n' +
+'Альбумин: ' + alb + ' г/л (' + albScore + ' балл' + (albScore > 1 ? 'а' : '') + ')\n' +
+'МНО: ' + inrFinal.toFixed(2) + ' (' + inrScore + ' балл' + (inrScore > 1 ? 'а' : '') + ')\n' +
+'Асцит: ' + ascites + ' балл' + (ascites > 1 ? 'а' : '') + '\n' +
+'Энцефалопатия: ' + enceph + ' балл' + (enceph > 1 ? 'а' : '') + '\n' +
+'Рекомендации: ' + advice;
+setupCopyButton(document.getElementById('cp-copy-btn'), copyText);
+
+// Сохранение в сводку
+if (window.MedCore && window.MedCore.saveToSummary) {
+MedCore.saveToSummary('child-pugh', 'Child-Pugh', 'Класс ' + classLabel + ' (' + totalScore + ' баллов) · 1г: ' + survival1y + ', 2г: ' + survival2y, '', cls);
+}
+}
+
+// Обработчики
+document.getElementById('cp-calc-btn').addEventListener('click', calcChildPugh);
+
+document.getElementById('cp-reset-btn').addEventListener('click', function () {
+document.getElementById('cp-bili').value = '';
+document.getElementById('cp-bili-unit').value = 'umol';
+document.getElementById('cp-alb').value = '';
+document.getElementById('cp-inr').value = '';
+document.getElementById('cp-ascites').value = '1';
+document.getElementById('cp-enceph').value = '1';
+document.getElementById('cp-pbc').checked = false;
+document.querySelectorAll('#panel-child-pugh .check').forEach(function (c) {
+c.classList.remove('checked');
+});
+MedCore.showEmpty(document.getElementById('cp-result'), 'Введите данные и нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
