@@ -34,8 +34,9 @@ var CATALOG = [
   { id: 'ckd-cys', title: 'СКФ (цистатин C)', description: 'CKD-EPI 2012 по цистатину C', category: 'Нефрология', file: 'calculators/nephrology/gfr-cystatin.html', comingSoon: false, tags: 'скф цистатин c почки хбп cystatin c gfr kidney renal function' },
   { id: 'gfr-combined', title: 'СКФ (креатинин + цистатин C)', description: 'CKD-EPI 2021 по двум маркерам — наиболее точная оценка', category: 'Нефрология', file: 'calculators/nephrology/gfr-combined.html', comingSoon: false, tags: 'скф креатинин цистатин c комбинация комбинированная почки хбп ckd-epi точность подтверждение пограничная мышечная масса gfr creatinine cystatin combined kidney ckdepi confirmation' },
 
-  // Гепатология
-  { id: 'fib4', title: 'FIB-4', description: 'Неинвазивный индекс фиброза печени', category: 'Гепатология', file: 'calculators/hepatology/fib4.html', comingSoon: false, tags: 'фиброз печень масжбп нажбп аст алт тромбоциты steatosis nafld masld liver fibrosis hepatitis цирроз cirrhosis' },
+  // Гастроэнтерология
+  { id: 'fib4', title: 'FIB-4', description: 'Неинвазивный индекс фиброза печени', category: 'Гастроэнтерология', file: 'calculators/hepatology/fib4.html', comingSoon: false, tags: 'фиброз печень масжбп нажбп аст алт тромбоциты steatosis nafld masld liver fibrosis hepatitis цирроз cirrhosis' },
+  { id: 'child-pugh', title: 'Child-Pugh', description: 'Тяжесть цирроза печени, выживаемость и тактика', category: 'Гастроэнтерология', file: 'calculators/hepatology/child-pugh.html', comingSoon: false, tags: 'child-pugh чайлд-пью цирроз печень билирубин альбумин мно асцит энцефалопатия выживаемость трансплантация класс a b c child pugh cirrhosis liver bilirubin albumin inr ascites encephalopathy survival transplant' },
 
   // Гематология
   { id: 'iron', title: 'Железо в/в', description: 'Расчёт дозы внутривенного железа по формуле Ганзони', category: 'Гематология', file: 'calculators/hematology/iron-iv.html', comingSoon: false, tags: 'железо внутривенное дефицит анемия гемоглобин ферритин ганзони iron iv anemia hemoglobin ferritin ganzoni' },
