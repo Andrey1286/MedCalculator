@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Целевая мочевая кислота — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn {
+text-decoration: none;
+}
+.qtitle {
+font-weight: 700;
+margin: 16px 0 8px;
+font-size: .92rem;
+color: var(--text);
+}
+.qtitle:first-child {
+margin-top: 0;
+}
+.hint {
+font-size: .72rem;
+color: var(--muted);
+margin-top: 4px;
+}
+.checks {
+display: grid;
+gap: 8px;
+}
+.check {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 14px;
+border: 1.5px solid var(--border);
+border-radius: 8px;
+cursor: pointer;
+transition: border-color .18s, background .18s;
+user-select: none;
+font-size: .88rem;
+}
+.check:hover {
+border-color: var(--accent);
+background: var(--info);
+}
+.check input {
+display: none;
+}
+.check .box {
+width: 20px;
+height: 20px;
+border: 2px solid var(--border);
+border-radius: 5px;
+flex-shrink: 0;
+display: grid;
+place-items: center;
+transition: all .18s;
+position: relative;
+}
+.check .box::after {
+content: '';
+width: 10px;
+height: 6px;
+border-left: 2.5px solid #fff;
+border-bottom: 2.5px solid #fff;
+transform: rotate(-45deg) scale(0);
+transition: transform .18s;
+margin-top: -3px;
+}
+.check input:checked + .box {
+background: var(--accent);
+border-color: var(--accent);
+}
+.check input:checked + .box::after {
+transform: rotate(-45deg) scale(1);
+}
+.check input:checked ~ .lbl {
+font-weight: 600;
+color: var(--text);
+}
+.check .lbl {
+color: var(--muted);
+transition: color .18s;
+}
+.btn-row {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 16px;
+}
+.btn {
+flex: 1 1 200px;
+padding: 12px 16px;
+font-size: .95rem;
+font-weight: 600;
+border-radius: 10px;
+border: 1.5px solid transparent;
+cursor: pointer;
+transition: background .18s, transform .1s, box-shadow .18s;
+}
+.btn:active {
+transform: scale(.98);
+}
+.btn-primary {
+background: linear-gradient(135deg, var(--accent), var(--accent-2));
+color: #fff;
+box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+.btn-primary:hover {
+box-shadow: 0 4px 14px rgba(37,99,235,.35);
+}
+.btn-secondary {
+background: var(--card);
+color: var(--text);
+border-color: var(--border);
+}
+.btn-secondary:hover {
+background: var(--info);
+}
+.reasons-list {
+margin: 8px 0;
+padding-left: 20px;
+font-size: .88rem;
+}
+.reasons-list li {
+margin-bottom: 4px;
+}
+.copy-result-btn {
+position: absolute;
+top: 10px;
+right: 10px;
+width: 32px;
+height: 32px;
+background: var(--card);
+color: var(--muted);
+border: 1px solid var(--border);
+border-radius: 6px;
+cursor: pointer;
+font-size: 1rem;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: background .18s, color .18s, border-color .18s;
+padding: 0;
+z-index: 10;
+}
+.copy-result-btn:hover {
+background: var(--accent-soft);
+color: var(--accent);
+border-color: var(--accent);
+}
+.copy-result-btn.copied {
+background: var(--ok-bg);
+color: var(--ok);
+border-color: var(--ok);
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>Целевая мочевая кислота</h1>
+<p class="subtitle">Кардиология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html">
+<span>←</span> На главную
+</a>
+</div>
+</header>
+<!-- ================= Целевая мочевая кислота ================= -->
+<div class="panel active panel-wide-result" id="panel-ua-target">
+<h2>Целевой уровень мочевой кислоты при гиперурикемии</h2>
+<p class="desc">По алгоритму ведения пациентов с гиперурикемией и сердечно-сосудистым риском (Кардиоваскулярная терапия и профилактика, 2023)</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">1. Уровень мочевой кислоты</div>
+<div class="grid">
+<div class="field">
+<label>Мочевая кислота (мкмоль/л)</label>
+<input
+type="number"
+id="ua-level"
+step="1"
+placeholder="Например, 420"
+data-min="50"
+data-max="1500"
+>
+<div class="field-error" id="ua-level-error"></div>
+<div class="hint">Норма: до 360 мкмоль/л (до 420 у мужчин по некоторым лабораториям)</div>
+</div>
+</div>
+
+<div class="qtitle">2. Сердечно-сосудистый риск</div>
+<div class="field">
+<label>Категория ССР</label>
+<select id="ua-cvr">
+<option value="low">Низкий</option>
+<option value="moderate">Умеренный</option>
+<option value="high">Высокий</option>
+<option value="very-high">Очень высокий</option>
+</select>
+<div class="hint">Определите по SCORE2 / SCORE2-Diabetes или клинически (ИБС, перенесённый ИМ/ОНМК, СД с ПОМ)</div>
+</div>
+
+<div class="qtitle">3. Клинические признаки</div>
+<div class="checks">
+<label class="check"><input type="checkbox" id="ua-gout"><span class="box"></span><span class="lbl">Подагра / суставной синдром в анамнезе</span></label>
+<label class="check"><input type="checkbox" id="ua-ckd"><span class="box"></span><span class="lbl">Хроническая болезнь почек (ХБП)</span></label>
+</div>
+
+<div class="qtitle">4. Функция почек (для дозировки аллопуринола)</div>
+<div class="grid">
+<div class="field">
+<label>СКФ (мл/мин/1.73м²)</label>
+<input
+type="number"
+id="ua-gfr"
+step="1"
+placeholder="Например, 60"
+data-min="5"
+data-max="200"
+>
+<div class="field-error" id="ua-gfr-error"></div>
+<div class="hint">Необязательно; влияет на стартовую дозу аллопуринола</div>
+</div>
+</div>
+
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="ua-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="ua-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="ua-result" style="position: relative;">
+<span class="empty-msg">Введите уровень мочевой кислоты и категорию ССР, нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>Об алгоритме и интерпретации</summary>
+<div class="note-content">
+<p><strong>Целевые уровни МК:</strong></p>
+<p>• <strong>Низкий/умеренный ССР:</strong> МК &lt; 360 мкмоль/л</p>
+<p>• <strong>Высокий/очень высокий ССР:</strong> МК &lt; 300 мкмоль/л</p>
+<p>• <strong>Подагра:</strong> МК &lt; 360 мкмоль/л (при тофусах и тяжёлой подагре — &lt; 300 мкмоль/л)</p>
+<p><strong>I линия терапии:</strong> аллопуринол (Милурит). Начальная доза 100 мг/сут с титрованием до 300–900 мг/сут под контролем МК 1 раз в месяц. При ХБП стартовая доза ниже, титрование медленнее.</p>
+<p><strong>II линия:</strong> урикозурики (бензбромарон, пробенецид) — при непереносимости или недостаточной эффективности аллопуринола.</p>
+<p><strong>Модификация образа жизни:</strong> снижение массы тела при ожирении, диета с ограничением пуринов животного происхождения, отказ от подслащённых напитков и алкоголя.</p>
+<p><strong>Контроль:</strong> при достижении целевого уровня — МК 2 раза в год.</p>
+<p><strong>Важно:</strong> калькулятор справочный. При ХБП, подагре с тофусами, неясной этиологии гиперурикемии — консультация нефролога/ревматолога.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+// Стилизация чекбоксов
+document.querySelectorAll('.check input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+inp.closest('.check').classList.toggle('checked', inp.checked);
+});
+});
+
+// Очистка сводки
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['ua-target'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+// Копирование
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+} catch (e) {
+alert('Не удалось скопировать');
+}
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () {
+btn.classList.remove('copied');
+btn.textContent = '📋';
+}, 2000);
+}).catch(function () {
+fallbackCopy(text, btn);
+});
+} else {
+fallbackCopy(text, btn);
+}
+});
+}
+
+// Основной расчёт
+function calcUA() {
+var ua = MedCore.num('ua-level');
+var cvr = document.getElementById('ua-cvr').value;
+var gout = document.getElementById('ua-gout').checked;
+var ckd = document.getElementById('ua-ckd').checked;
+var gfr = MedCore.num('ua-gfr');
+var el = document.getElementById('ua-result');
+
+if (!ua || ua < 50 || ua > 1500) {
+MedCore.showEmpty(el, 'Введите уровень мочевой кислоты (50–1500 мкмоль/л)');
+clearSummary();
+return;
+}
+
+// Определение целевого уровня
+var target, targetLabel;
+if (gout) {
+target = 360;
+targetLabel = '< 360 мкмоль/л';
+} else if (cvr === 'high' || cvr === 'very-high') {
+target = 300;
+targetLabel = '< 300 мкмоль/л';
+} else {
+target = 360;
+targetLabel = '< 360 мкмоль/л';
+}
+
+// Статус
+var status, cls;
+if (ua <= target) {
+status = 'Целевой уровень достигнут';
+cls = 'ok';
+} else {
+status = 'Гиперурикемия — требуется снижение до ' + targetLabel;
+cls = 'danger';
+}
+
+// Рекомендации
+var recs = [];
+
+// Модификация образа жизни (всем)
+recs.push('<strong>Модификация образа жизни:</strong>');
+recs.push('• Снижение массы тела при ожирении');
+recs.push('• Диета с ограничением пуринов животного происхождения (красное мясо, субпродукты, морепродукты)');
+recs.push('• Отказ от подслащённых сахаром напитков и алкоголя (особенно пива)');
+recs.push('• Достаточный питьевой режим');
+
+// Медикаментозная терапия
+if (ua > target) {
+recs.push('<strong>Медикаментозная терапия:</strong>');
+recs.push('<strong>I линия:</strong> аллопуринол (Милурит)');
+
+// Дозировка по СКФ
+if (!isNaN(gfr)) {
+if (gfr >= 60) {
+recs.push('• Стартовая доза: 100 мг/сут');
+recs.push('• Титрование: +100 мг каждые 2–4 недели до достижения целевого уровня');
+recs.push('• Максимальная доза: до 900 мг/сут');
+} else if (gfr >= 30) {
+recs.push('• Стартовая доза: 50 мг/сут (при СКФ 30–59)');
+recs.push('• Титрование медленное, под контролем МК 1 раз в месяц');
+recs.push('• Максимальная доза: 300 мг/сут');
+} else {
+recs.push('• Стартовая доза: 25–50 мг/сут (при СКФ <30)');
+recs.push('• Титрование очень медленное');
+recs.push('• Консультация нефролога обязательна');
+}
+} else {
+recs.push('• Начальная доза: 100 мг/сут с последующим титрованием до 300–900 мг/сут');
+recs.push('• Контроль МК 1 раз в месяц до достижения целевого уровня');
+}
+
+recs.push('<strong>II линия:</strong> урикозурики (бензбромарон) — при непереносимости или недостаточной эффективности аллопуринола');
+}
+
+// Контроль
+if (ua <= target) {
+recs.push('<strong>Контроль:</strong> МК 2 раза в год');
+} else {
+recs.push('<strong>Контроль:</strong> МК 1 раз в месяц до достижения целевого уровня, далее 2 раза в год');
+}
+
+// Дополнительные рекомендации
+if (gout) {
+recs.push('<strong>Подагра:</strong> консультация ревматолога. При тофусах и тяжёлой подагре целевой уровень МК < 300 мкмоль/л');
+}
+
+if (ckd) {
+recs.push('<strong>ХБП:</strong> консультация нефролога. Скрининг метаболических и генетических причин гиперурикемии. Рассмотреть коррекцию лекарственной терапии (отмена препаратов, повышающих МК)');
+}
+
+// Коррекция терапии
+recs.push('<strong>Коррекция лекарственной терапии:</strong> рассмотреть отмену/замену препаратов, повышающих МК (тиазидные диуретики, низкие дозы аспирина, никотиновая кислота)');
+
+// Формирование HTML
+var recsHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Рекомендации:</div><ul class="reasons-list">';
+recs.forEach(function (r) {
+recsHtml += '<li>' + r + '</li>';
+});
+recsHtml += '</ul>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="ua-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + targetLabel + '</div>' +
+'<div class="ref">Целевой уровень мочевой кислоты</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .95rem; font-weight: 600;">Текущий уровень: ' + ua + ' мкмоль/л · ' + status + '</div>' +
+recsHtml;
+
+// Кнопка копирования
+var copyText = 'Целевая мочевая кислота: ' + targetLabel + '\n' +
+'Текущий уровень: ' + ua + ' мкмоль/л — ' + status + '\n' +
+'ССР: ' + document.getElementById('ua-cvr').options[document.getElementById('ua-cvr').selectedIndex].text + '\n' +
+(gout ? 'Подагра: да\n' : '') +
+(ckd ? 'ХБП: да\n' : '') +
+(!isNaN(gfr) ? 'СКФ: ' + gfr + ' мл/мин/1.73м²\n' : '') +
+'Рекомендации:\n' +
+recs.map(function (r) { return '• ' + r; }).join('\n');
+setupCopyButton(document.getElementById('ua-copy-btn'), copyText);
+
+// Сохранение в сводку
+if (window.MedCore && window.MedCore.saveToSummary) {
+var summaryText = targetLabel + ' · текущий ' + ua + ' мкмоль/л — ' + status;
+MedCore.saveToSummary('ua-target', 'Целевая мочевая кислота', summaryText, '', cls);
+}
+}
+
+// Обработчики
+document.getElementById('ua-calc-btn').addEventListener('click', calcUA);
+
+document.getElementById('ua-reset-btn').addEventListener('click', function () {
+document.getElementById('ua-level').value = '';
+document.getElementById('ua-cvr').value = 'low';
+document.getElementById('ua-gout').checked = false;
+document.getElementById('ua-ckd').checked = false;
+document.getElementById('ua-gfr').value = '';
+document.querySelectorAll('#panel-ua-target .check').forEach(function (c) {
+c.classList.remove('checked');
+});
+MedCore.showEmpty(document.getElementById('ua-result'), 'Введите уровень мочевой кислоты и категорию ССР, нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
