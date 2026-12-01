@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Альдостерон-рениновое соотношение — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn { text-decoration: none; }
+.qtitle { font-weight: 700; margin: 16px 0 8px; font-size: .92rem; color: var(--text); }
+.qtitle:first-child { margin-top: 0; }
+.hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.input-with-unit { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.input-with-unit input[type="number"] { width: 100%; border-radius: 8px; border: 1.5px solid var(--border); }
+.unit-select { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; background: var(--info); color: var(--text); font-size: 0.78rem; font-weight: 600; font-family: inherit; padding: 6px 10px; cursor: pointer; }
+.checks { display: grid; gap: 8px; }
+.check { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: border-color .18s, background .18s; user-select: none; font-size: .88rem; }
+.check:hover { border-color: var(--accent); background: var(--info); }
+.check input { display: none; }
+.check .box { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 5px; flex-shrink: 0; display: grid; place-items: center; transition: all .18s; position: relative; }
+.check .box::after { content: ''; width: 10px; height: 6px; border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff; transform: rotate(-45deg) scale(0); transition: transform .18s; margin-top: -3px; }
+.check input:checked + .box { background: var(--accent); border-color: var(--accent); }
+.check input:checked + .box::after { transform: rotate(-45deg) scale(1); }
+.check input:checked ~ .lbl { font-weight: 600; color: var(--text); }
+.check .lbl { color: var(--muted); transition: color .18s; }
+.conditional-block { margin-top: 12px; padding: 12px; background: var(--info); border-radius: 8px; border: 1px solid var(--border); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.btn { flex: 1 1 200px; padding: 12px 16px; font-size: .95rem; font-weight: 600; border-radius: 10px; border: 1.5px solid transparent; cursor: pointer; transition: background .18s, transform .1s, box-shadow .18s; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 2px 10px rgba(37,99,235,.25); }
+.btn-primary:hover { box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--info); }
+.banner { padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: .9rem; }
+.banner.ok { background: var(--ok-bg); color: var(--ok); border-left: 4px solid var(--ok); }
+.banner.warn { background: var(--warn-bg); color: var(--warn); border-left: 4px solid var(--warn); }
+.banner.danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+.banner.info { background: var(--info); color: var(--muted); border-left: 4px solid var(--border); }
+.reasons-list { margin: 8px 0; padding-left: 20px; font-size: .88rem; }
+.reasons-list li { margin-bottom: 6px; }
+.copy-result-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; transition: background .18s, color .18s, border-color .18s; padding: 0; z-index: 10; }
+.copy-result-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.copy-result-btn.copied { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.drug-list { margin-top: 8px; padding-left: 20px; font-size: .85rem; }
+.drug-list li { margin-bottom: 3px; }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>Альдостерон-рениновое соотношение</h1>
+<p class="subtitle">Эндокринология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html"><span>←</span> На главную</a>
+</div>
+</header>
+<div class="panel active panel-wide-result" id="panel-arr">
+<h2>Альдостерон-рениновое соотношение (АРС)</h2>
+<p class="desc">Скрининг первичного альдостеронизма · интерпретация по всем комбинациям альдостерона и ренина</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">1. Альдостерон</div>
+<div class="grid">
+<div class="field">
+<label>Альдостерон</label>
+<div class="input-with-unit">
+<input type="number" id="arr-aldo" step="0.1" placeholder="Например, 450" data-min="0" data-max="10000">
+<select class="unit-select" id="arr-aldo-unit">
+<option value="pgml" selected>пг/мл</option>
+<option value="pmoll">пмоль/л</option>
+</select>
+</div>
+<div class="field-error" id="arr-aldo-error"></div>
+<div class="hint">Референс лёжа ~30–160 пг/мл (83–443 пмоль/л), стоя ~70–300 пг/мл</div>
+</div>
+</div>
+
+<div class="qtitle">2. Ренин</div>
+<div class="grid">
+<div class="field">
+<label>Ренин</label>
+<div class="input-with-unit">
+<input type="number" id="arr-renin" step="0.01" placeholder="Например, 45" data-min="0" data-max="5000">
+<select class="unit-select" id="arr-renin-unit">
+<option value="drc">Прямой ренин (DRC), мЕд/л</option>
+<option value="pra">Активность ренина плазмы (PRA), нг/мл/ч</option>
+</select>
+</div>
+<div class="field-error" id="arr-renin-error"></div>
+<div class="hint">DRC лёжа ~4–44 мЕд/л; PRA лёжа ~0.2–2.8 нг/мл/ч, стоя ~1.9–6.0</div>
+</div>
+</div>
+
+<div class="qtitle">3. Условия взятия</div>
+<div class="grid">
+<div class="field">
+<label>Положение при взятии</label>
+<select id="arr-pos">
+<option value="supine">Лёжа (утром, после 30 мин отдыха)</option>
+<option value="upright">Стоя/сидя (после 2 ч вертикального положения)</option>
+</select>
+</div>
+<div class="field">
+<label>Калий сыворотки (ммоль/л)</label>
+<input type="number" id="arr-k" step="0.1" placeholder="Например, 3.4" data-min="1" data-max="8">
+<div class="field-error" id="arr-k-error"></div>
+<div class="hint">Необязательно; гипокалиемия — аргумент за ПА</div>
+</div>
+</div>
+
+<div class="qtitle">4. Препараты, влияющие на АРС (отметьте принимаемые)</div>
+<div class="checks">
+<label class="check"><input type="checkbox" id="arr-ace"><span class="box"></span><span class="lbl">Ингибиторы АПФ (эналаприл, лизиноприл, периндоприл и др.)</span></label>
+<label class="check"><input type="checkbox" id="arr-arb"><span class="box"></span><span class="lbl">БРА / сартаны (лозартан, валсартан, телмисартан и др.)</span></label>
+<label class="check"><input type="checkbox" id="arr-diur"><span class="box"></span><span class="lbl">Диуретики (тиазидные, петлевые, спиронолактон, эплеренон)</span></label>
+<label class="check"><input type="checkbox" id="arr-bb"><span class="box"></span><span class="lbl">Бета-блокаторы (бисопролол, метопролол и др.)</span></label>
+<label class="check"><input type="checkbox" id="arr-ccb"><span class="box"></span><span class="lbl">Антагонисты кальция (амлодипин, нифедипин)</span></label>
+<label class="check"><input type="checkbox" id="arr-nsaid"><span class="box"></span><span class="lbl">НПВС (ибупрофен, диклофенак, кеторолак)</span></label>
+</div>
+
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="arr-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="arr-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="arr-result" style="position: relative;">
+<span class="empty-msg">Введите альдостерон и ренин, нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>Об интерпретации и подтверждающих тестах</summary>
+<div class="note-content">
+<p><strong>АРС</strong> — скрининговый тест на первичный альдостеронизм (ПА). Порог зависит от единиц: при альдостероне в пг/мл и DRC в мЕд/л порог обычно >30; при альдостероне в пмоль/л — >75.</p>
+<p><strong>Классический ПА:</strong> высокий альдостерон + подавленный ренин + высокий АРС. Часто гипокалиемия, резистентная АГ.</p>
+<p><strong>Вторичный гиперальдостеронизм:</strong> высокий альдостерон + высокий ренин + низкий АРС. Причины: реноваскулярная гипертензия, ренин-продуцирующая опухоль, диуретики, ХБП, злокачественная гипертензия, отёчный синдром.</p>
+<p><strong>Нормальный альдостерон + высокий ренин:</strong> вторичный гиперальдостеронизм на ранней стадии или под влиянием препаратов (ингибиторы АПФ, БРА, диуретики). ПА исключён.</p>
+<p><strong>Низкий альдостерон + низкий ренин:</strong> псевдогиперальдостеронизм — синдром Лиддла, избыток глицирризина (солодка/ликорица), тяжёлая гипокалиемия любой причины.</p>
+<p><strong>Низкий альдостерон + высокий ренин:</strong> гипоальдостеронизм — болезнь Аддисона, изолированная гипоальдостеронемия, ингибиторы АПФ/БРА, гепарин, критические состояния.</p>
+<p><strong>Влияние препаратов:</strong> ингибиторы АПФ, БРА и диуретики повышают ренин и могут давать ложноотрицательный АРС; бета-блокаторы снижают ренин и могут давать ложноположительный АРС. По возможности — отмена мешающих препаратов за 2–4 недели до теста (под прикрытием верапамила, доксазозина, гидралазина).</p>
+<p><strong>Подтверждающие тесты при положительном скрининге:</strong> пероральная солевая нагрузка (2 г Na × 3 дня), инфузия физраствора (2 л за 4 ч), флудрокортизоновый тест (4 дня), каптоприловый тест. Норма — подавление альдостерона до <50–70 пг/мл; при ПА подавления нет.</p>
+<p><strong>Важно:</strong> калькулятор справочный. Диагноз ПА устанавливается эндокринологом с учётом клиники, КТ надпочечников и, при необходимости, селективного катетеризации надпочечниковых вен.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+document.querySelectorAll('.check input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+inp.closest('.check').classList.toggle('checked', inp.checked);
+});
+});
+
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['arr'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+} catch (e) { alert('Не удалось скопировать'); }
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+}).catch(function () { fallbackCopy(text, btn); });
+} else { fallbackCopy(text, btn); }
+});
+}
+
+// Пересчёт альдостерона в пг/мл
+function aldoToPgml(value, unit) {
+return (unit === 'pmoll') ? value / 2.77 : value;
+}
+
+// Пересчёт ренина в мЕд/л (DRC)
+function reninToDrc(value, unit) {
+return (unit === 'pra') ? value * 8.2 : value;
+}
+
+// Оценка уровня альдостерона (пг/мл)
+function aldoLevel(pgml, upright) {
+if (pgml < 30) return { level: 'low', label: 'Низкий' };
+if (upright) {
+if (pgml <= 300) return { level: 'normal', label: 'Нормальный' };
+return { level: 'high', label: 'Повышенный' };
+} else {
+if (pgml <= 160) return { level: 'normal', label: 'Нормальный' };
+return { level: 'high', label: 'Повышенный' };
+}
+}
+
+// Оценка уровня ренина (мЕд/л)
+function reninLevel(drc, upright) {
+if (drc < 4) return { level: 'low', label: 'Подавлен' };
+if (upright) {
+if (drc <= 60) return { level: 'normal', label: 'Нормальный' };
+return { level: 'high', label: 'Повышен' };
+} else {
+if (drc <= 44) return { level: 'normal', label: 'Нормальный' };
+return { level: 'high', label: 'Повышен' };
+}
+}
+
+function calcARR() {
+var aldoRaw = MedCore.num('arr-aldo');
+var aldoUnit = document.getElementById('arr-aldo-unit').value;
+var reninRaw = MedCore.num('arr-renin');
+var reninUnit = document.getElementById('arr-renin-unit').value;
+var pos = document.getElementById('arr-pos').value;
+var upright = (pos === 'upright');
+var k = MedCore.num('arr-k');
+var el = document.getElementById('arr-result');
+
+if (!aldoRaw || !reninRaw) {
+MedCore.showEmpty(el, 'Введите альдостерон и ренин');
+clearSummary();
+return;
+}
+
+var aldoPgml = aldoToPgml(aldoRaw, aldoUnit);
+var reninDrc = reninToDrc(reninRaw, reninUnit);
+
+if (reninDrc < 0.5) {
+MedCore.showEmpty(el, 'Ренин слишком низкий для расчёта АРС (подавлен). Это само по себе аргумент за ПА при повышенном альдостероне.');
+clearSummary();
+return;
+}
+
+var arr = aldoPgml / reninDrc;
+
+var aldoEval = aldoLevel(aldoPgml, upright);
+var reninEval = reninLevel(reninDrc, upright);
+
+// Порог АРС зависит от единиц альдостерона
+var arrThreshold = (aldoUnit === 'pmoll') ? 75 : 30;
+var arrHigh = arr > arrThreshold;
+
+// Сценарии
+var scenario, cls, advice, recs = [], banners = '';
+
+if (aldoEval.level === 'high' && reninEval.level === 'low') {
+scenario = 'Классическая картина первичного альдостеронизма';
+cls = 'danger';
+recs.push('<strong>Высокий альдостерон + подавленный ренин + высокий АРС</strong> — классический паттерн ПА.');
+recs.push('Наиболее вероятные причины: аденома надпочечника (синдром Конна), двусторонняя гиперплазия надпочечников, реже — семейные формы, рак надпочечника.');
+recs.push('<strong>Дальнейшее обследование:</strong>');
+recs.push('• Подтверждающий тест: пероральная солевая нагрузка, инфузия физраствора, флудрокортизоновый или каптоприловый тест');
+recs.push('• КТ надпочечников с контрастом');
+recs.push('• При планируемом хирургическом лечении — селективная катетеризация надпочечниковых вен для латерализации');
+recs.push('• Консультация эндокринолога обязательна');
+if (!isNaN(k) && k < 3.5) {
+recs.push('• Гипокалиемия (' + k + ' ммоль/л) — дополнительный аргумент за ПА; назначить спиронолактон/эплеренон до уточнения диагноза');
+}
+banners = '<div class="banner danger">⚠ Высокая вероятность первичного альдостеронизма. Требуется подтверждающий тест и дообследование у эндокринолога.</div>';
+}
+else if (aldoEval.level === 'high' && reninEval.level === 'high') {
+scenario = 'Вторичный гиперальдостеронизм';
+cls = 'warn';
+recs.push('<strong>Высокий альдостерон + высокий ренин + низкий АРС</strong> — вторичный гиперальдостеронизм. ПА исключён.');
+recs.push('<strong>Возможные причины:</strong>');
+recs.push('• Реноваскулярная гипертензия (стеноз почечной артерии) — особенно при молодой АГ, шуме над почками, асимметрии почек');
+recs.push('• Ренин-продуцирующая опухоль (редко)');
+recs.push('• Злокачественная гипертензия');
+recs.push('• Отёчный синдром: сердечная недостаточность, цирроз, нефротический синдром');
+recs.push('• Хроническая болезнь почек');
+recs.push('• Диуретики (тиазидные, петлевые) — наиболее частая ятрогенная причина');
+recs.push('<strong>Дальнейшее обследование:</strong>');
+recs.push('• УЗИ почек + УЗДГ почечных артерий');
+recs.push('• Оценка функции почек, альбумина, признаков СН');
+recs.push('• Пересмотр лекарственной терапии');
+banners = '<div class="banner warn">⚠ Вторичный гиперальдостеронизм. ПА исключён. Ищите причину активации РААС.</div>';
+}
+else if (aldoEval.level === 'normal' && reninEval.level === 'high') {
+scenario = 'Нормальный альдостерон + повышенный ренин';
+cls = 'ok';
+recs.push('<strong>Нормальный альдостерон + повышенный ренин + низкий АРС</strong> — ПА исключён.');
+recs.push('<strong>Интерпретация:</strong> ренин повышен, но альдостерон не успел/не может повыситься пропорционально. Это не классический ПА.');
+recs.push('<strong>Возможные причины:</strong>');
+recs.push('• Ранняя стадия вторичного гиперальдостеронизма (реноваскулярная гипертензия, ХБП)');
+recs.push('• Приём ингибиторов АПФ или БРА — повышают ренин, альдостерон может быть в норме или повышен');
+recs.push('• Приём диуретиков — аналогично');
+recs.push('• Низкое потребление соли, дегидратация');
+recs.push('• Беременность (физиологическая активация РААС)');
+recs.push('<strong>Дальнейшее:</strong>');
+recs.push('• Пересмотреть лекарственную терапию (ингибиторы АПФ, БРА, диуретики)');
+recs.push('• При стойкой АГ — исключить реноваскулярную гипертензию (УЗДГ почечных артерий)');
+recs.push('• Повторить АРС через 2–4 недели после коррекции терапии, если вопрос о ПА остаётся клинически актуальным');
+banners = '<div class="banner info">ℹ ПА маловероятен. Повышенный ренин при нормальном альдостероне — чаще влияние препаратов или ранняя вторичная активация РААС.</div>';
+}
+else if (aldoEval.level === 'low' && reninEval.level === 'low') {
+scenario = 'Низкий альдостерон + низкий ренин';
+cls = 'warn';
+recs.push('<strong>Низкий альдостерон + низкий ренин + низкий АРС</strong> — ПА исключён.');
+recs.push('<strong>Возможные причины (псевдогиперальдостеронизм):</strong>');
+recs.push('• Синдром Лиддла (редкое генетическое заболевание — активация эпителиального натриевого канала)');
+recs.push('• Избыток глицирризина (солодка, ликорица, некоторые БАДы и чаи) — ингибирует 11β-ГСД2');
+recs.push('• Тяжёлая гипокалиемия любой причины — подавляет синтез альдостерона');
+recs.push('• Врождённая гиперплазия надпочечников (11β-гидроксилазная, 17α-гидроксилазная недостаточность)');
+recs.push('<strong>Дальнейшее:</strong>');
+recs.push('• Сбор анамнеза: солодка, БАДы, семейный анамнез ранней АГ с гипокалиемией');
+recs.push('• Калий сыворотки, КОС');
+recs.push('• При подозрении на синдром Лиддла — генетическое тестирование, пробный приём амилорида');
+banners = '<div class="banner warn">⚠ Псевдогиперальдостеронизм. Ищите причину низкого альдостерона и низкого ренина.</div>';
+}
+else if (aldoEval.level === 'low' && reninEval.level === 'high') {
+scenario = 'Низкий альдостерон + высокий ренин (гипоальдостеронизм)';
+cls = 'warn';
+recs.push('<strong>Низкий альдостерон + высокий ренин</strong> — гипоальдостеронизм. РААС активирован, но надпочечники не отвечают.');
+recs.push('<strong>Возможные причины:</strong>');
+recs.push('• Первичная надпочечниковая недостаточность (болезнь Аддисона) — проверить кортизол, АКТГ, электролиты');
+recs.push('• Изолированная гипоальдостеронемия (гипоренинемический гипоальдостеронизм при диабете, ХБП)');
+recs.push('• Ингибиторы АПФ, БРА — подавляют синтез альдостерона');
+recs.push('• Гепарин (в т.ч. низкомолекулярный) — подавляет синтез альдостерона');
+recs.push('• Критические состояния, сепсис');
+recs.push('<strong>Дальнейшее:</strong>');
+recs.push('• Кортизол утром, АКТГ, электролиты (Na, K)');
+recs.push('• Пересмотр лекарственной терапии');
+recs.push('• При подозрении на болезнь Аддисона — срочная консультация эндокринолога');
+banners = '<div class="banner warn">⚠ Гипоальдостеронизм. Исключите надпочечниковую недостаточность и влияние препаратов.</div>';
+}
+else {
+// Нормальный альдостерон + нормальный/низкий ренин
+if (arrHigh) {
+scenario = 'Пограничное повышение АРС';
+cls = 'warn';
+recs.push('<strong>АРС выше порогового значения (' + arrThreshold + '), но без классической картины ПА.</strong>');
+recs.push('Возможные причины ложноположительного АРС:');
+recs.push('• Низкий ренин на фоне бета-блокаторов, клонидина, НПВС');
+recs.push('• Низкое потребление соли, пожилой возраст');
+recs.push('• Погрешность анализа');
+recs.push('<strong>Дальнейшее:</strong> повторить АРС через 2–4 недели после коррекции терапии и диеты. При сохранении высокого АРС — подтверждающий тест.');
+banners = '<div class="banner warn">⚠ Пограничное повышение АРС. Повторите тест после коррекции терапии.</div>';
+} else {
+scenario = 'ПА маловероятен';
+cls = 'ok';
+recs.push('<strong>АРС в пределах нормы.</strong> Первичный альдостеронизм маловероятен.');
+recs.push('При сохранении клинического подозрения (резистентная АГ, гипокалиемия, семейный анамнез) — повторить АРС через 2–4 недели после отмены мешающих препаратов.');
+banners = '<div class="banner ok">✓ Первичный альдостеронизм маловероятен по данным АРС.</div>';
+}
+}
+
+// Влияние препаратов
+var drugs = [];
+if (document.getElementById('arr-ace').checked) drugs.push('ингибиторы АПФ');
+if (document.getElementById('arr-arb').checked) drugs.push('БРА/сартаны');
+if (document.getElementById('arr-diur').checked) drugs.push('диуретики (в т.ч. спиронолактон/эплеренон)');
+if (document.getElementById('arr-bb').checked) drugs.push('бета-блокаторы');
+if (document.getElementById('arr-ccb').checked) drugs.push('антагонисты кальция');
+if (document.getElementById('arr-nsaid').checked) drugs.push('НПВС');
+
+var drugsHtml = '';
+if (drugs.length > 0) {
+drugsHtml = '<div class="banner info"><strong>⚠ Принимаемые препараты, влияющие на АРС:</strong> ' + drugs.join(', ') + '.<br>Ингибиторы АПФ, БРА и диуретики повышают ренин → риск ложноотрицательного АРС. Бета-блокаторы и клонидин снижают ренин → риск ложноположительного АРС. По возможности — отмена за 2–4 недели до теста под прикрытием верапамила, доксазозина или гидралазина.</div>';
+}
+
+// Калий
+var kHtml = '';
+if (!isNaN(k)) {
+if (k < 3.5) {
+kHtml = '<div class="banner warn">⚠ Гипокалиемия (' + k + ' ммоль/л) — аргумент за ПА при повышенном альдостероне. При подтверждённом ПА — стартовая терапия: спиронолактон или эплеренон.</div>';
+} else if (k > 5.0) {
+kHtml = '<div class="banner info">ℹ Гиперкалиемия (' + k + ' ммоль/л) — не характерна для ПА. Рассмотрите гипоальдостеронизм, ХБП, приём калий-сберегающих препаратов.</div>';
+}
+}
+
+var recsHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Интерпретация:</div><ul class="reasons-list">';
+recs.forEach(function (r) { recsHtml += '<li>' + r + '</li>'; });
+recsHtml += '</ul>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="arr-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + arr.toFixed(1) + '</div>' +
+'<div class="ref">АРС · порог ' + arrThreshold + ' · ' + scenario + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Альдостерон: ' + aldoPgml.toFixed(1) + ' пг/мл (' + aldoEval.label + ') · Ренин (DRC): ' + reninDrc.toFixed(1) + ' мЕд/л (' + reninEval.label + ')' + (reninUnit === 'pra' ? ' · PRA: ' + reninRaw + ' нг/мл/ч' : '') + '</div>' +
+recsHtml + drugsHtml + kHtml + banners;
+
+var copyText = 'АРС: ' + arr.toFixed(1) + ' (порог ' + arrThreshold + ') — ' + scenario + '\n' +
+'Альдостерон: ' + aldoPgml.toFixed(1) + ' пг/мл (' + aldoEval.label + ')\n' +
+'Ренин (DRC): ' + reninDrc.toFixed(1) + ' мЕд/л (' + reninEval.label + ')' + (reninUnit === 'pra' ? '\nPRA: ' + reninRaw + ' нг/мл/ч' : '') + '\n' +
+'Положение: ' + (upright ? 'стоя/сидя' : 'лёжа') + '\n' +
+(!isNaN(k) ? 'Калий: ' + k + ' ммоль/л\n' : '') +
+(drugs.length > 0 ? 'Препараты: ' + drugs.join(', ') + '\n' : '') +
+'Интерпретация:\n' +
+recs.map(function (r) { return '• ' + r; }).join('\n');
+setupCopyButton(document.getElementById('arr-copy-btn'), copyText);
+
+if (window.MedCore && window.MedCore.saveToSummary) {
+MedCore.saveToSummary('arr', 'АРС', arr.toFixed(1) + ' · ' + scenario, '', cls);
+}
+}
+
+document.getElementById('arr-calc-btn').addEventListener('click', calcARR);
+
+document.getElementById('arr-reset-btn').addEventListener('click', function () {
+document.getElementById('arr-aldo').value = '';
+document.getElementById('arr-aldo-unit').value = 'pgml';
+document.getElementById('arr-renin').value = '';
+document.getElementById('arr-renin-unit').value = 'drc';
+document.getElementById('arr-pos').value = 'supine';
+document.getElementById('arr-k').value = '';
+['arr-ace', 'arr-arb', 'arr-diur', 'arr-bb', 'arr-ccb', 'arr-nsaid'].forEach(function (id) {
+document.getElementById(id).checked = false;
+});
+document.querySelectorAll('#panel-arr .check').forEach(function (c) { c.classList.remove('checked'); });
+MedCore.showEmpty(document.getElementById('arr-result'), 'Введите альдостерон и ренин, нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
