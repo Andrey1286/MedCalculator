@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Срок беременности — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn { text-decoration: none; }
+.qtitle { font-weight: 700; margin: 16px 0 8px; font-size: .92rem; color: var(--text); }
+.qtitle:first-child { margin-top: 0; }
+.hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.btn { flex: 1 1 200px; padding: 12px 16px; font-size: .95rem; font-weight: 600; border-radius: 10px; border: 1.5px solid transparent; cursor: pointer; transition: background .18s, transform .1s, box-shadow .18s; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 2px 10px rgba(37,99,235,.25); }
+.btn-primary:hover { box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--info); }
+.banner { padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: .9rem; }
+.banner.warn { background: var(--warn-bg); color: var(--warn); border-left: 4px solid var(--warn); }
+.banner.danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+.banner.info { background: var(--info); color: var(--muted); border-left: 4px solid var(--border); }
+.reasons-list { margin: 8px 0; padding-left: 20px; font-size: .88rem; }
+.reasons-list li { margin-bottom: 4px; }
+.copy-result-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; transition: background .18s, color .18s, border-color .18s; padding: 0; z-index: 10; }
+.copy-result-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.copy-result-btn.copied { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>Срок беременности</h1>
+<p class="subtitle">Гинекология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html"><span>←</span> На главную</a>
+</div>
+</header>
+<div class="panel active panel-wide-result" id="panel-preg-age">
+<h2>Калькулятор срока беременности</h2>
+<p class="desc">Акушерский срок, ПДР, триместр и ключевые даты — по менструации или дате зачатия</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">1. Исходная дата</div>
+<div class="field">
+<label>Способ расчёта</label>
+<select id="preg-mode">
+<option value="lmp">По первому дню последней менструации</option>
+<option value="conception">По дате зачатия</option>
+</select>
+</div>
+<div class="field" style="margin-top:10px">
+<label id="preg-date-label">Первый день последней менструации</label>
+<input type="date" id="preg-date">
+<div class="hint">При расчёте по зачатию дата менструации вычисляется автоматически</div>
+</div>
+<div class="qtitle">2. Уточнения</div>
+<div class="grid">
+<div class="field">
+<label>Длина цикла (дней)</label>
+<input type="number" id="preg-cycle" step="1" value="28" placeholder="28" data-min="21" data-max="40">
+<div class="field-error" id="preg-cycle-error"></div>
+<div class="hint">Влияет на дату овуляции/зачатия и ПДР (по умолчанию 28)</div>
+</div>
+<div class="field">
+<label>Срок на дату</label>
+<input type="date" id="preg-asof">
+<div class="hint">По умолчанию — сегодня; укажите другую дату для ретроспективного расчёта</div>
+</div>
+</div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="preg-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="preg-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="preg-result" style="position: relative;">
+<span class="empty-msg">Укажите дату и нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О методике расчёта</summary>
+<div class="note-content">
+<p><strong>Акушерский срок</strong> считается от первого дня последней менструации: 280 дней (40 недель) до ПДР при 28-дневном цикле.</p>
+<p><strong>Эмбриональный срок</strong> — от даты зачатия: на 2 недели меньше акушерского при 28-дневном цикле. ПДР = дата зачатия + 266 дней.</p>
+<p><strong>Цикл ≠ 28 дней:</strong> овуляция происходит за 14 дней до следующей менструации, то есть на (длина цикла − 14)-й день. Калькулятор учитывает это при пересчёте между менструацией и зачатием и при расчёте ПДР.</p>
+<p><strong>Триместры:</strong> I — до 13 нед 6 дн · II — 14 нед 0 дн – 27 нед 6 дн · III — с 28 нед 0 дн.</p>
+<p><strong>Ключевые окна (ориентировочно):</strong> 1-й скрининг 11 нед 0 дн – 13 нед 6 дн · 2-е УЗИ 18–21 нед · 3-е УЗИ 30–34 нед · лист нетрудоспособности по БиР с 30 нед · доношенность с 37 нед 0 дн.</p>
+<p><strong>Важно:</strong> расчёт по датам менее точен, чем УЗИ I триместра (копчиково-теменной размер). При расхождении более 5–7 дней срок уточняют по УЗИ.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+// Дата сегодня (UTC)
+function todayUTC() {
+var t = new Date();
+return new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
+}
+function parseDateInput(id) {
+var v = document.getElementById(id).value;
+if (!v) return null;
+var p = v.split('-');
+return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+}
+function addDays(d, n) { return new Date(d.getTime() + n * 86400000); }
+function diffDays(a, b) { return Math.round((a.getTime() - b.getTime()) / 86400000); }
+function fmt(d) {
+return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+}
+function weekday(d) {
+return d.toLocaleDateString('ru-RU', { weekday: 'long', timeZone: 'UTC' });
+}
+function wd(days) {
+var w = Math.floor(days / 7), d = days % 7;
+return w + ' нед ' + d + ' дн';
+}
+
+// Подпись поля даты при смене режима
+document.getElementById('preg-mode').addEventListener('change', function () {
+var mode = document.getElementById('preg-mode').value;
+document.getElementById('preg-date-label').textContent =
+(mode === 'lmp') ? 'Первый день последней менструации' : 'Дата зачатия';
+});
+
+// Дата "на сегодня" по умолчанию
+document.getElementById('preg-asof').value = todayUTC().toISOString().slice(0, 10);
+
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['preg-age'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+} catch (e) { alert('Не удалось скопировать'); }
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+}).catch(function () { fallbackCopy(text, btn); });
+} else { fallbackCopy(text, btn); }
+});
+}
+
+function calcPreg() {
+var mode = document.getElementById('preg-mode').value;
+var date = parseDateInput('preg-date');
+var cycle = MedCore.num('preg-cycle');
+var asof = parseDateInput('preg-asof') || todayUTC();
+var el = document.getElementById('preg-result');
+
+if (!date) {
+MedCore.showEmpty(el, 'Укажите исходную дату');
+clearSummary();
+return;
+}
+if (!cycle || cycle < 21 || cycle > 40) cycle = 28;
+
+var ovOffset = cycle - 14;
+var lmp, conception;
+if (mode === 'lmp') {
+lmp = date;
+conception = addDays(date, ovOffset);
+} else {
+conception = date;
+lmp = addDays(date, -ovOffset);
+}
+
+var edd = addDays(conception, 266);
+var gestDays = diffDays(asof, lmp);
+
+if (gestDays < 0) {
+MedCore.showEmpty(el, 'На расчётную дату срок ещё нулевой: исходная дата позже расчётной. Проверьте даты.');
+clearSummary();
+return;
+}
+
+var embDays = diffDays(asof, conception);
+var weeks = Math.floor(gestDays / 7);
+var days = gestDays % 7;
+
+var trimester;
+if (gestDays <= 97) trimester = 'I триместр';
+else if (gestDays <= 195) trimester = 'II триместр';
+else trimester = 'III триместр';
+
+var daysLeft = diffDays(edd, asof);
+var progress = Math.min(100, Math.round(gestDays / 280 * 100));
+
+// Ключевые даты
+var scr1a = addDays(lmp, 77), scr1b = addDays(lmp, 97);
+var scr2a = addDays(lmp, 126), scr2b = addDays(lmp, 153);
+var scr3a = addDays(lmp, 210), scr3b = addDays(lmp, 244);
+var leave = addDays(lmp, 210);
+var term = addDays(lmp, 259);
+
+var lines = [];
+lines.push('ПДР: <strong>' + fmt(edd) + '</strong> (' + weekday(edd) + ')');
+lines.push(daysLeft >= 0
+? 'До ПДР осталось: <strong>' + daysLeft + ' дн</strong> (' + wd(daysLeft) + ')'
+: 'Расчётная дата родов прошла ' + Math.abs(daysLeft) + ' дн назад');
+lines.push('Дата зачатия (расчётная): ' + fmt(conception));
+lines.push('Первый день последней менструации: ' + fmt(lmp));
+lines.push('Эмбриональный срок: ' + (embDays >= 0 ? wd(embDays) : 'зачатие ещё не произошло'));
+lines.push('Прогресс беременности: ' + progress + '%');
+
+var linesHtml = '<ul class="reasons-list">';
+lines.forEach(function (l) { linesHtml += '<li>' + l + '</li>'; });
+linesHtml += '</ul>';
+
+var keyHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Ключевые даты:</div><ul class="reasons-list">' +
+'<li>1-й скрининг (11 нед 0 дн – 13 нед 6 дн): ' + fmt(scr1a) + ' – ' + fmt(scr1b) + '</li>' +
+'<li>2-е УЗИ (18–21 нед): ' + fmt(scr2a) + ' – ' + fmt(scr2b) + '</li>' +
+'<li>3-е УЗИ (30–34 нед): ' + fmt(scr3a) + ' – ' + fmt(scr3b) + '</li>' +
+'<li>Лист нетрудоспособности по БиР с 30 нед: ' + fmt(leave) + '</li>' +
+'<li>Доношенность с 37 нед 0 дн: ' + fmt(term) + '</li>' +
+'</ul>';
+
+var banners = '';
+if (gestDays > 294) {
+banners += '<div class="banner danger">⚠ Срок более 42 недель — проверьте исходную дату или уточните срок по УЗИ.</div>';
+}
+if (daysLeft < 0 && gestDays <= 294) {
+banners += '<div class="banner warn">⚠ Расчётная дата родов прошла. Уточните статус беременности.</div>';
+}
+if (cycle !== 28) {
+banners += '<div class="banner info">ℹ Расчёт выполнен с учётом длины цикла ' + cycle + ' дн (овуляция на ' + ovOffset + '-й день цикла).</div>';
+}
+
+el.className = 'result ok';
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="preg-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + weeks + '<span class="unit"> нед ' + days + ' дн</span></div>' +
+'<div class="ref">Акушерский срок на ' + fmt(asof) + ' · ' + trimester + '</div>' +
+linesHtml + keyHtml + banners;
+
+var copyText = 'Срок беременности на ' + fmt(asof) + ': ' + weeks + ' нед ' + days + ' дн (' + trimester + ')\n' +
+'ПДР: ' + fmt(edd) + ' (' + weekday(edd) + ')\n' +
+(daysLeft >= 0 ? 'До ПДР: ' + daysLeft + ' дн\n' : 'ПДР прошла ' + Math.abs(daysLeft) + ' дн назад\n') +
+'Менструация: ' + fmt(lmp) + ', зачатие (расчётное): ' + fmt(conception) + '\n' +
+'Эмбриональный срок: ' + (embDays >= 0 ? wd(embDays) : 'зачатие ещё не произошло') + '\n' +
+'Цикл: ' + cycle + ' дн\n' +
+'1-й скрининг: ' + fmt(scr1a) + ' – ' + fmt(scr1b) + '\n' +
+'2-е УЗИ: ' + fmt(scr2a) + ' – ' + fmt(scr2b) + '\n' +
+'3-е УЗИ: ' + fmt(scr3a) + ' – ' + fmt(scr3b) + '\n' +
+'Больничный по БиР с: ' + fmt(leave) + '\n' +
+'Доношенность с: ' + fmt(term);
+setupCopyButton(document.getElementById('preg-copy-btn'), copyText);
+
+if (window.MedCore && window.MedCore.saveToSummary) {
+MedCore.saveToSummary('preg-age', 'Срок беременности', weeks + ' нед ' + days + ' дн · ПДР ' + fmt(edd), '', 'ok');
+}
+}
+
+document.getElementById('preg-calc-btn').addEventListener('click', calcPreg);
+
+document.getElementById('preg-reset-btn').addEventListener('click', function () {
+document.getElementById('preg-mode').value = 'lmp';
+document.getElementById('preg-date-label').textContent = 'Первый день последней менструации';
+document.getElementById('preg-date').value = '';
+document.getElementById('preg-cycle').value = '28';
+document.getElementById('preg-asof').value = todayUTC().toISOString().slice(0, 10);
+MedCore.showEmpty(document.getElementById('preg-result'), 'Укажите дату и нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
