@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Greene Climacteric Scale — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn { text-decoration: none; }
+.qtitle { font-weight: 700; margin: 16px 0 8px; font-size: .92rem; color: var(--text); }
+.radio-group { display: grid; gap: 6px; margin-bottom: 10px; }
+.radio-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: border-color .18s, background .18s; font-size: .88rem; }
+.radio-item:hover { border-color: var(--accent); background: var(--info); }
+.radio-item input { margin-top: 3px; accent-color: var(--accent); }
+.radio-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.btn { flex: 1 1 200px; padding: 12px 16px; font-size: .95rem; font-weight: 600; border-radius: 10px; border: 1.5px solid transparent; cursor: pointer; transition: background .18s, transform .1s, box-shadow .18s; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 2px 10px rgba(37,99,235,.25); }
+.btn-primary:hover { box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--info); }
+.subscale-title { font-weight: 700; margin: 20px 0 10px; font-size: 1rem; color: var(--accent); padding: 8px 12px; background: var(--accent-soft); border-radius: 8px; }
+.copy-result-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; transition: background .18s, color .18s, border-color .18s; padding: 0; z-index: 10; }
+.copy-result-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.copy-result-btn.copied { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>Greene Climacteric Scale</h1>
+<p class="subtitle">Гинекология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html"><span>←</span> На главную</a>
+</div>
+</header>
+<div class="panel active" id="panel-greene">
+<h2>Шкала Грина (Greene Climacteric Scale)</h2>
+<p class="desc">Оценка тяжести симптомов климактерического синдрома</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<p style="margin-bottom: 16px;">Оцените каждый симптом по шкале: <strong>0</strong> — отсутствует, <strong>1</strong> — лёгкий, <strong>2</strong> — умеренный, <strong>3</strong> — тяжёлый.</p>
+<div id="greene-questions"></div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="greene-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="greene-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="greene-result" style="position: relative;">
+<span class="empty-msg">Ответьте на все вопросы и нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>Об интерпретации результатов</summary>
+<div class="note-content">
+<p><strong>Шкала Грина</strong> — валидизированный опросник для оценки тяжести симптомов климактерического синдрома. Содержит 21 вопрос, оценивающий 4 группы симптомов.</p>
+<p><strong>Интерпретация общего балла:</strong></p>
+<p>• <strong>0–15 баллов:</strong> лёгкие симптомы климактерия</p>
+<p>• <strong>16–35 баллов:</strong> умеренные симптомы</p>
+<p>• <strong>≥36 баллов:</strong> тяжёлые симптомы, показана менопаузальная гормональная терапия (МГТ) при отсутствии противопоказаний</p>
+<p><strong>Подшкалы:</strong></p>
+<p>• <strong>Вазомоторные (1–3):</strong> приливы, потливость — основные показания для МГТ при ≥4 баллах</p>
+<p>• <strong>Психологические (4–15):</strong> тревога, депрессия, раздражительность</p>
+<p>• <strong>Физические (16–20):</strong> головные боли, мышечные боли, головокружение</p>
+<p>• <strong>Сексуальные (21):</strong> потеря либидо</p>
+<p>• <strong>Менструальные (только при сохранённых менструациях):</strong> нерегулярность, обильность</p>
+<p><strong>Показания к МГТ:</strong> тяжёлые вазомоторные симптомы, выраженные психологические нарушения, урогенитальные расстройства при отсутствии противопоказаний.</p>
+<p><strong>Важно:</strong> шкала используется для оценки тяжести симптомов и мониторинга эффективности терапии. Решение о назначении МГТ принимается индивидуально с учётом рисков и противопоказаний.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+var QUESTIONS = [
+  { text: 'Приливы жара', subscale: 'vasomotor' },
+  { text: 'Потливость', subscale: 'vasomotor' },
+  { text: 'Ночная потливость', subscale: 'vasomotor' },
+  { text: 'Чувство напряжения, нервозность', subscale: 'psychological' },
+  { text: 'Чувство тревоги', subscale: 'psychological' },
+  { text: 'Раздражительность', subscale: 'psychological' },
+  { text: 'Плаксивость', subscale: 'psychological' },
+  { text: 'Чувство подавленности, депрессия', subscale: 'psychological' },
+  { text: 'Трудности с концентрацией внимания', subscale: 'psychological' },
+  { text: 'Усталость, потеря энергии', subscale: 'psychological' },
+  { text: 'Бессонница', subscale: 'psychological' },
+  { text: 'Потеря интереса к большинству вещей', subscale: 'psychological' },
+  { text: 'Чувство несчастья или отчаяния', subscale: 'psychological' },
+  { text: 'Приступы паники', subscale: 'psychological' },
+  { text: 'Потеря уверенности в себе', subscale: 'psychological' },
+  { text: 'Головные боли', subscale: 'physical' },
+  { text: 'Мышечные и суставные боли', subscale: 'physical' },
+  { text: 'Ощущение ползания мурашек по коже', subscale: 'physical' },
+  { text: 'Головокружение', subscale: 'physical' },
+  { text: 'Онемение или покалывание в частях тела', subscale: 'physical' },
+  { text: 'Потеря интереса к сексу', subscale: 'sexual' }
+];
+
+var OPTIONS = [
+  { value: 0, label: '0 — Отсутствует' },
+  { value: 1, label: '1 — Лёгкий' },
+  { value: 2, label: '2 — Умеренный' },
+  { value: 3, label: '3 — Тяжёлый' }
+];
+
+var SCALE_TITLES = {
+  vasomotor: 'Вазомоторные симптомы',
+  psychological: 'Психологические симптомы',
+  physical: 'Физические симптомы',
+  sexual: 'Сексуальные симптомы'
+};
+
+var container = document.getElementById('greene-questions');
+var currentSubscale = '';
+
+QUESTIONS.forEach(function (q, i) {
+  if (q.subscale !== currentSubscale) {
+    currentSubscale = q.subscale;
+    var title = document.createElement('div');
+    title.className = 'subscale-title';
+    title.textContent = SCALE_TITLES[currentSubscale];
+    container.appendChild(title);
+  }
+
+  var qDiv = document.createElement('div');
+  qDiv.innerHTML = '<div class="qtitle">' + (i + 1) + '. ' + q.text + '</div>' +
+    '<div class="radio-group" id="greene-q' + i + '">' +
+    OPTIONS.map(function (opt) {
+      return '<label class="radio-item"><input type="radio" name="greene-q' + i + '" value="' + opt.value + '"><span>' + opt.label + '</span></label>';
+    }).join('') + '</div>';
+  container.appendChild(qDiv);
+});
+
+document.querySelectorAll('.radio-item input').forEach(function (inp) {
+  inp.addEventListener('change', function () {
+    var name = inp.name;
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+      r.closest('.radio-item').classList.toggle('checked', r.checked);
+    });
+  });
+});
+
+function clearSummary() {
+  try {
+    var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+    delete data['greene'];
+    localStorage.setItem('medcalc-summary', JSON.stringify(data));
+  } catch (e) {}
+}
+
+function fallbackCopy(text, btn) {
+  var textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    btn.classList.add('copied');
+    btn.textContent = '✓';
+    setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+  } catch (e) { alert('Не удалось скопировать'); }
+  document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        btn.classList.add('copied');
+        btn.textContent = '✓';
+        setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+      }).catch(function () { fallbackCopy(text, btn); });
+    } else { fallbackCopy(text, btn); }
+  });
+}
+
+function calcGreene() {
+  var total = 0;
+  var answered = 0;
+  var subscales = { vasomotor: 0, psychological: 0, physical: 0, sexual: 0 };
+
+  for (var i = 0; i < 21; i++) {
+    var checked = document.querySelector('input[name="greene-q' + i + '"]:checked');
+    if (checked) {
+      var val = parseInt(checked.value);
+      total += val;
+      subscales[QUESTIONS[i].subscale] += val;
+      answered++;
+    }
+  }
+
+  var el = document.getElementById('greene-result');
+
+  if (answered < 21) {
+    MedCore.showEmpty(el, 'Ответьте на все 21 вопрос (' + answered + '/21)');
+    clearSummary();
+    return;
+  }
+
+  var severity, cls, advice;
+  if (total <= 15) {
+    severity = 'Лёгкие симптомы';
+    cls = 'ok';
+    advice = 'Симптомы климактерия слабо выражены. Рекомендуется наблюдение, модификация образа жизни (физическая активность, диета, управление стрессом). МГТ обычно не требуется.';
+  } else if (total <= 35) {
+    severity = 'Умеренные симптомы';
+    cls = 'warn';
+    advice = 'Умеренно выраженные симптомы климактерия. Рассмотреть нефармакологические методы, при выраженных вазомоторных симптомах — обсудить МГТ после оценки рисков и противопоказаний.';
+  } else {
+    severity = 'Тяжёлые симптомы';
+    cls = 'danger';
+    advice = 'Тяжёлые симптомы климактерия, значительно снижающие качество жизни. Показана менопаузальная гормональная терапия (МГТ) при отсутствии противопоказаний. Провести обследование перед назначением МГТ.';
+  }
+
+  el.className = 'result ' + cls;
+  el.style.position = 'relative';
+  el.innerHTML =
+    '<button class="copy-result-btn" id="greene-copy-btn" title="Копировать результат">📋</button>' +
+    '<div class="value">' + total + '<span class="unit"> баллов</span></div>' +
+    '<div class="ref">' + severity + '</div>' +
+    '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Подшкалы: вазомоторные ' + subscales.vasomotor + '/9 · психологические ' + subscales.psychological + '/36 · физические ' + subscales.physical + '/15 · сексуальные ' + subscales.sexual + '/3</div>' +
+    '<div class="ref" style="margin-top: 6px; font-size: .88rem; color: var(--text);">' + advice + '</div>';
+
+  var copyText = 'Greene Climacteric Scale: ' + total + ' баллов — ' + severity + '\n' +
+    'Подшкалы:\n' +
+    '• Вазомоторные: ' + subscales.vasomotor + '/9\n' +
+    '• Психологические: ' + subscales.psychological + '/36\n' +
+    '• Физические: ' + subscales.physical + '/15\n' +
+    '• Сексуальные: ' + subscales.sexual + '/3\n' +
+    'Рекомендации: ' + advice;
+  setupCopyButton(document.getElementById('greene-copy-btn'), copyText);
+
+  if (window.MedCore && window.MedCore.saveToSummary) {
+    MedCore.saveToSummary('greene', 'Greene Climacteric', total + ' баллов — ' + severity, '', cls);
+  }
+}
+
+document.getElementById('greene-calc-btn').addEventListener('click', calcGreene);
+
+document.getElementById('greene-reset-btn').addEventListener('click', function () {
+  document.querySelectorAll('#panel-greene input[type=radio]').forEach(function (r) {
+    r.checked = false;
+    r.closest('.radio-item').classList.remove('checked');
+  });
+  MedCore.showEmpty(document.getElementById('greene-result'), 'Ответьте на все вопросы и нажмите «Рассчитать»');
+  clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
