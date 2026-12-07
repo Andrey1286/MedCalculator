@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STOP-BANG — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn { text-decoration: none; }
+.qtitle { font-weight: 700; margin: 16px 0 8px; font-size: .92rem; color: var(--text); }
+.qtitle:first-child { margin-top: 0; }
+.hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.checks { display: grid; gap: 8px; }
+.check { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: border-color .18s, background .18s; user-select: none; font-size: .88rem; }
+.check:hover { border-color: var(--accent); background: var(--info); }
+.check input { display: none; }
+.check .box { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 5px; flex-shrink: 0; display: grid; place-items: center; transition: all .18s; position: relative; }
+.check .box::after { content: ''; width: 10px; height: 6px; border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff; transform: rotate(-45deg) scale(0); transition: transform .18s; margin-top: -3px; }
+.check input:checked + .box { background: var(--accent); border-color: var(--accent); }
+.check input:checked + .box::after { transform: rotate(-45deg) scale(1); }
+.check input:checked ~ .lbl { font-weight: 600; color: var(--text); }
+.check .lbl { color: var(--muted); transition: color .18s; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.btn { flex: 1 1 200px; padding: 12px 16px; font-size: .95rem; font-weight: 600; border-radius: 10px; border: 1.5px solid transparent; cursor: pointer; transition: background .18s, transform .1s, box-shadow .18s; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 2px 10px rgba(37,99,235,.25); }
+.btn-primary:hover { box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--info); }
+.banner { padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: .9rem; }
+.banner.ok { background: var(--ok-bg); color: var(--ok); border-left: 4px solid var(--ok); }
+.banner.warn { background: var(--warn-bg); color: var(--warn); border-left: 4px solid var(--warn); }
+.banner.danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+.banner.info { background: var(--info); color: var(--muted); border-left: 4px solid var(--border); }
+.reasons-list { margin: 8px 0; padding-left: 20px; font-size: .88rem; }
+.reasons-list li { margin-bottom: 4px; }
+.copy-result-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; transition: background .18s, color .18s, border-color .18s; padding: 0; z-index: 10; }
+.copy-result-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.copy-result-btn.copied { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>STOP-BANG</h1>
+<p class="subtitle">Сомнология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html"><span>←</span> На главную</a>
+</div>
+</header>
+<div class="panel active panel-wide-result" id="panel-stopbang">
+<h2>Опросник STOP-BANG</h2>
+<p class="desc">Скрининг синдрома обструктивного апноэ сна (СОАС) · 8 пунктов · 1 балл за каждый</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">1. Симптомы и анамнез (STOP)</div>
+<div class="checks">
+<label class="check"><input type="checkbox" id="sb-s"><span class="box"></span><span class="lbl">S — Громкий храп (громче разговора или слышен через закрытую дверь)</span></label>
+<label class="check"><input type="checkbox" id="sb-t"><span class="box"></span><span class="lbl">T — Дневная усталость, разбитость или сонливость</span></label>
+<label class="check"><input type="checkbox" id="sb-o"><span class="box"></span><span class="lbl">O — Остановки дыхания, удушье или вздрагивания во сне, замеченные окружающими</span></label>
+<label class="check"><input type="checkbox" id="sb-p"><span class="box"></span><span class="lbl">P — Артериальная гипертензия (есть или лечится)</span></label>
+</div>
+<div class="qtitle">2. Антропометрия и демография (BANG) — пункты считаются автоматически</div>
+<div class="grid">
+<div class="field">
+<label>Пол</label>
+<select id="sb-sex">
+<option value="">Выберите пол</option>
+<option value="male">Мужской</option>
+<option value="female">Женский</option>
+</select>
+</div>
+<div class="field">
+<label>Возраст (лет)</label>
+<input type="number" id="sb-age" step="1" placeholder="Например, 54" data-min="18" data-max="120">
+<div class="field-error" id="sb-age-error"></div>
+</div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="field">
+<label>Рост (см)</label>
+<input type="number" id="sb-height" step="0.1" placeholder="Например, 176" data-min="100" data-max="250">
+<div class="field-error" id="sb-height-error"></div>
+</div>
+<div class="field">
+<label>Вес (кг)</label>
+<input type="number" id="sb-weight" step="0.1" placeholder="Например, 98" data-min="30" data-max="300">
+<div class="field-error" id="sb-weight-error"></div>
+</div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="field">
+<label>Окружность шеи (см)</label>
+<input type="number" id="sb-neck" step="0.1" placeholder="Например, 43" data-min="20" data-max="80">
+<div class="field-error" id="sb-neck-error"></div>
+<div class="hint">Порог (пересмотренный, 2017): мужчины >43 см, женщины >41 см. Оригинальный порог STOP-BANG — >40 см для обоих полов.</div>
+</div>
+</div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="sb-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="sb-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="sb-result" style="position: relative;">
+<span class="empty-msg">Ответьте на вопросы STOP и заполните данные BANG, нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О шкале и дальнейшей тактике</summary>
+<div class="note-content">
+<p><strong>STOP-BANG</strong> — валидизированный скрининговый опросник СОАС (Chung, 2008). 8 пунктов по 1 баллу: Snoring, Tired, Observed apnea, Pressure + BMI >35, Age >50, Neck circumference, Gender male.</p>
+<p><strong>Категории риска:</strong> 0–2 — низкий · 3–4 — промежуточный · 5–8 — высокий риск СОАС.</p>
+<p><strong>Пересмотренные критерии (2017):</strong> для выявления умеренной/тяжёлой СОАС (ИГИ ≥15/ч) пациентов с 3–4 баллами, у которых есть мужской пол, ИМТ >35 или окружность шеи выше порога, целесообразно относить к группе высокого риска.</p>
+<p><strong>Пороги окружности шеи:</strong> пересмотренные — мужчины >43 см, женщины >41 см; оригинальные — >40 см для обоих полов. Калькулятор использует пересмотренные.</p>
+<p><strong>Тактика:</strong> при промежуточном и высоком риске — кардио-респираторный мониторинг (домашнее исследование) или полисомнография с определением ИГИ/АПГ. STOP-BANG также применяется при предоперационном скрининге: высокий риск требует информирования анестезиолога.</p>
+<p><strong>Важно:</strong> шкала скрининговая, диагноз СОАС и тяжесть устанавливаются по данным инструментального исследования сна.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+document.querySelectorAll('.check input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+inp.closest('.check').classList.toggle('checked', inp.checked);
+});
+});
+
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['stopbang'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+} catch (e) { alert('Не удалось скопировать'); }
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+}).catch(function () { fallbackCopy(text, btn); });
+} else { fallbackCopy(text, btn); }
+});
+}
+
+function calcStopBang() {
+var sex = document.getElementById('sb-sex').value;
+var age = MedCore.num('sb-age');
+var height = MedCore.num('sb-height');
+var weight = MedCore.num('sb-weight');
+var neck = MedCore.num('sb-neck');
+var el = document.getElementById('sb-result');
+
+if (!sex || !age || !height || !weight || !neck) {
+MedCore.showEmpty(el, 'Заполните пол, возраст, рост, вес и окружность шеи');
+clearSummary();
+return;
+}
+
+var bmi = weight / Math.pow(height / 100, 2);
+bmi = Math.round(bmi * 10) / 10;
+
+var neckThr = (sex === 'male') ? 43 : 41;
+
+var items = [
+{ key: 'S', label: 'Громкий храп', got: document.getElementById('sb-s').checked },
+{ key: 'T', label: 'Дневная усталость/сонливость', got: document.getElementById('sb-t').checked },
+{ key: 'O', label: 'Наблюдаемые остановки дыхания во сне', got: document.getElementById('sb-o').checked },
+{ key: 'P', label: 'Артериальная гипертензия', got: document.getElementById('sb-p').checked },
+{ key: 'B', label: 'ИМТ >35 (факт: ' + bmi + ')', got: bmi > 35 },
+{ key: 'A', label: 'Возраст >50 лет (факт: ' + age + ')', got: age > 50 },
+{ key: 'N', label: 'Окружность шеи выше порога (факт: ' + neck + ' см, порог ' + neckThr + ' см)', got: neck > neckThr },
+{ key: 'G', label: 'Мужской пол', got: sex === 'male' }
+];
+
+var score = 0;
+items.forEach(function (it) { if (it.got) score++; });
+
+var category, cls, advice;
+if (score <= 2) {
+category = 'Низкий риск СОАС';
+cls = 'ok';
+advice = 'СОАС маловероятна. При сохранении симптомов (храп, свидетели апноэ, резистентная АГ, дневная сонливость) — повторный скрининг и оценка факторов риска.';
+} else if (score <= 4) {
+category = 'Промежуточный риск СОАС';
+cls = 'warn';
+advice = 'Рекомендуется кардио-респираторный мониторинг (домашнее исследование) или полисомнография при наличии симптомов; оценка факторов риска (ожирение, АГ, анатомия ЛОР-органов).';
+} else {
+category = 'Высокий риск СОАС';
+cls = 'danger';
+advice = 'Показаны полисомнография или кардио-респираторный мониторинг для подтверждения СОАС и определения тяжести (ИГИ/АПГ). Высокая вероятность умеренной/тяжёлой СОАС. Перед плановыми операциями и седацией — информировать анестезиолога. Обсудить снижение массы тела, отказ от алкоголя и седативных препаратов.';
+}
+
+var positives = items.filter(function (it) { return it.got; });
+var posHtml = '';
+if (positives.length > 0) {
+posHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Положительные пункты:</div><ul class="reasons-list">';
+positives.forEach(function (it) { posHtml += '<li>' + it.key + ' — ' + it.label + '</li>'; });
+posHtml += '</ul>';
+} else {
+posHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Положительных пунктов нет</div>';
+}
+
+var banners = '';
+if (score >= 3 && score <= 4 && (sex === 'male' || bmi > 35 || neck > neckThr)) {
+banners += '<div class="banner warn">⚠ Пересмотренные критерии (2017): при 3–4 баллах в сочетании с мужским полом, ИМТ >35 или большой окружностью шеи вероятность умеренной/тяжёлой СОАС выше — целесообразно относиться к группе высокого риска и направить на исследование сна.</div>';
+}
+banners += '<div class="banner info">ℹ Параметры: ИМТ ' + bmi + ' кг/м² · окружность шеи ' + neck + ' см (порог ' + neckThr + ' см) · возраст ' + age + ' · пол ' + (sex === 'male' ? 'мужской' : 'женский') + '.</div>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="sb-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + score + '<span class="unit"> из 8</span></div>' +
+'<div class="ref">STOP-BANG · ' + category + '</div>' +
+posHtml +
+'<div class="ref" style="margin-top: 6px; font-size: .88rem; color: var(--text);">' + advice + '</div>' +
+banners;
+
+var copyText = 'STOP-BANG: ' + score + ' из 8 — ' + category + '\n' +
+'Положительные пункты: ' + (positives.length > 0 ? positives.map(function (it) { return it.key; }).join(', ') : 'нет') + '\n' +
+'ИМТ: ' + bmi + ' кг/м², окружность шеи: ' + neck + ' см (порог ' + neckThr + ' см), возраст: ' + age + ', пол: ' + (sex === 'male' ? 'мужской' : 'женский') + '\n' +
+'Тактика: ' + advice;
+setupCopyButton(document.getElementById('sb-copy-btn'), copyText);
+
+if (window.MedCore && window.MedCore.saveToSummary) {
+MedCore.saveToSummary('stopbang', 'STOP-BANG', score + ' из 8 — ' + category, '', cls);
+}
+}
+
+document.getElementById('sb-calc-btn').addEventListener('click', calcStopBang);
+
+document.getElementById('sb-reset-btn').addEventListener('click', function () {
+['sb-s', 'sb-t', 'sb-o', 'sb-p'].forEach(function (id) {
+document.getElementById(id).checked = false;
+});
+document.querySelectorAll('#panel-stopbang .check').forEach(function (c) { c.classList.remove('checked'); });
+document.getElementById('sb-sex').value = '';
+document.getElementById('sb-age').value = '';
+document.getElementById('sb-height').value = '';
+document.getElementById('sb-weight').value = '';
+document.getElementById('sb-neck').value = '';
+MedCore.showEmpty(document.getElementById('sb-result'), 'Ответьте на вопросы STOP и заполните данные BANG, нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
