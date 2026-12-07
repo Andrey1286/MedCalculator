@@ -48,6 +48,9 @@ var CATALOG = [
   { id: 'curb', title: 'CURB-65', description: 'Тяжесть внебольничной пневмонии', category: 'Пульмонология / неотложка', file: 'calculators/emergency/curb65.html', comingSoon: false, tags: 'пневмония лёгкие госпитализация орит мочевина сознание curb65 pneumonia lung hospitalization icu respiratory' },
   { id: 'wells', title: 'Wells', description: 'Клиническая вероятность ТЭЛА', category: 'Пульмонология / неотложка', file: 'calculators/emergency/wells.html', comingSoon: false, tags: 'тэла тромбоэмболия лёгочная артерия d-димер wells pe pulmonary embolism thromboembolism d-dimer ct angiography' },
 
+  // Сомнология
+  { id: 'stopbang', title: 'STOP-BANG', description: 'Скрининг синдрома обструктивного апноэ сна (СОАС)', category: 'Сомнология', file: 'calculators/somnology/stopbang.html', comingSoon: false, tags: 'stop-bang стоп бэнг апноэ сна соас обструктивное сонное апноэ храп дневная сонливость остановки дыхания полисомнография окружность шеи ожирение гипертония snoring osa ohs polysomnography sleep apnea screening' },
+
   // Диетология
   { id: 'calories', title: 'Калории/БЖУ', description: 'Норма калорий и макронутриентов по Миффлину–Сан Жеору', category: 'Диетология', file: 'calculators/dietology/calories.html', comingSoon: false, tags: 'калории бжу белки жиры углеводы похудение набор массы mifflin st jeor bmr tdee nutrition diet weight loss gain macros' },
   { id: 'debq', title: 'DEBQ', description: 'Эмоциональное, внешнее и ограничительное пищевое поведение', category: 'Диетология', file: 'calculators/dietology/debq.html', comingSoon: false, tags: 'debq пищевое поведение переедание эмоциональное внешнее ограничительное ван стрин van strien eating behavior emotional external restrained eating disorder рпп ожирение' },
