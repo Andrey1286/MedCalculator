@@ -22,8 +22,16 @@
       }
       .theme-btn:hover { transform: scale(1.08); opacity: 1; }
       .theme-btn svg { width: 22px; height: 22px; display: block; }
-      .theme-btn[data-theme="light"] { background: #dce4f0; }
-      .theme-btn[data-theme="dark"] { background: #323e52; }
+            .theme-btn[data-theme="light"],
+      .theme-btn[data-theme="dark"] {
+        background: var(--info);
+        border: 1.5px solid var(--border);
+      }
+      .theme-btn[data-theme="light"]:hover,
+      .theme-btn[data-theme="dark"]:hover {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
       .theme-btn.active { opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
     `;
     document.head.appendChild(style);
