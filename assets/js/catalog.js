@@ -38,6 +38,7 @@ var CATALOG = [
 
   // Гастроэнтерология
   { id: 'fib4', title: 'FIB-4', description: 'Неинвазивный индекс фиброза печени', category: 'Гастроэнтерология', file: 'calculators/hepatology/fib4.html', comingSoon: false, tags: 'фиброз печень масжбп нажбп аст алт тромбоциты steatosis nafld masld liver fibrosis hepatitis цирроз cirrhosis' },
+  { id: 'apri', title: 'APRI', description: 'Индекс АСТ/тромбоциты — неинвазивная оценка фиброза печени', category: 'Гастроэнтерология', file: 'calculators/hepatology/apri.html', comingSoon: false, tags: 'apri аст тромбоциты индекс фиброз печени цирроз гепатит c неинвазивная оценка фиброза портальная гипертензия ast to platelet ratio index fibrosis cirrhosis hepatitis c noninvasive' },
   { id: 'child-pugh', title: 'Child-Pugh', description: 'Тяжесть цирроза печени, выживаемость и тактика', category: 'Гастроэнтерология', file: 'calculators/hepatology/child-pugh.html', comingSoon: false, tags: 'child-pugh чайлд-пью цирроз печень билирубин альбумин мно асцит энцефалопатия выживаемость трансплантация класс a b c child pugh cirrhosis liver bilirubin albumin inr ascites encephalopathy survival transplant' },
 
   // Гематология
