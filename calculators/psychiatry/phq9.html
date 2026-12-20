@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHQ-9 — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn { text-decoration: none; }
+.qtitle { font-weight: 700; margin: 16px 0 8px; font-size: .92rem; color: var(--text); }
+.qtitle:first-child { margin-top: 0; }
+.qtitle.critical { color: var(--danger); }
+.hint { font-size: .72rem; color: var(--muted); margin-top: 4px; margin-bottom: 10px; }
+.radio-group { display: grid; gap: 6px; margin-bottom: 10px; }
+.radio-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: border-color .18s, background .18s; font-size: .88rem; }
+.radio-item:hover { border-color: var(--accent); background: var(--info); }
+.radio-item input { margin-top: 3px; accent-color: var(--accent); }
+.radio-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.btn { flex: 1 1 200px; padding: 12px 16px; font-size: .95rem; font-weight: 600; border-radius: 10px; border: 1.5px solid transparent; cursor: pointer; transition: background .18s, transform .1s, box-shadow .18s; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 2px 10px rgba(37,99,235,.25); }
+.btn-primary:hover { box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--info); }
+.banner { padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: .9rem; }
+.banner.warn { background: var(--warn-bg); color: var(--warn); border-left: 4px solid var(--warn); }
+.banner.danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+.banner.info { background: var(--info); color: var(--muted); border-left: 4px solid var(--border); }
+.reasons-list { margin: 8px 0; padding-left: 20px; font-size: .88rem; }
+.reasons-list li { margin-bottom: 4px; }
+.copy-result-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; transition: background .18s, color .18s, border-color .18s; padding: 0; z-index: 10; }
+.copy-result-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.copy-result-btn.copied { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>PHQ-9</h1>
+<p class="subtitle">Психиатрия</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html"><span>←</span> На главную</a>
+</div>
+</header>
+<div class="panel active panel-wide-result" id="panel-phq9">
+<h2>Опросник PHQ-9</h2>
+<p class="desc">Скрининг и оценка тяжести депрессии (Patient Health Questionnaire-9)</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="hint">За последние 2 недели как часто вас беспокоили следующие проблемы? Оцените каждый пункт: 0 — совсем нет, 1 — несколько дней, 2 — более половины дней, 3 — почти каждый день.</div>
+<div id="phq9-questions"></div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="phq9-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="phq9-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="phq9-result" style="position: relative;">
+<span class="empty-msg">Ответьте на все 9 вопросов и нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>Об интерпретации и применении</summary>
+<div class="note-content">
+<p><strong>PHQ-9</strong> — валидизированный опросник скрининга и оценки тяжести депрессии. 9 пунктов по 0–3 балла, сумма 0–27.</p>
+<p><strong>Тяжесть:</strong> 0–4 — депрессия не выявлена · 5–9 — лёгкая · 10–14 — умеренная · 15–19 — средней тяжести · 20–27 — тяжёлая.</p>
+<p><strong>Порог ≥10</strong> — ориентир вероятного большого депрессивного эпизода (чувствительность и специфичность ~88%).</p>
+<p><strong>Диагностический алгоритм:</strong> большой депрессивный эпизод — 5 и более пунктов ≥2 баллов, включая хотя бы один из двух ключевых (п.1 — ангедония, п.2 — сниженное настроение).</p>
+<p><strong>Пункт 9</strong> (мысли о смерти/самоповреждении): любой ответ >0 требует немедленной оценки суицидального риска независимо от суммы.</p>
+<p><strong>Мониторинг:</strong> повтор PHQ-9 каждые 4–8 недель на фоне терапии; значимый ответ — снижение ≥5 баллов; ремиссия — &lt;5 баллов.</p>
+<p><strong>Важно:</strong> опросник скрининговый, диагноз устанавливается клинически. Учитывайте соматические причины депрессивной симптоматики (гипотиреоз, анемия, дефицит B12/D).</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+var QUESTIONS = [
+'Мало интереса или удовольствия от того, что вы обычно делаете',
+'Чувство подавленности, депрессии или безнадёжности',
+'Трудности с засыпанием, прерывистый сон или, наоборот, избыточная сонливость',
+'Чувство усталости или упадка сил',
+'Плохой аппетит или переедание',
+'Недовольство собой, чувство, что вы неудачник, подвели себя или семью',
+'Трудности с сосредоточением (например, при чтении или просмотре телевизора)',
+'Замедленность движений/речи, заметная окружающим, или, наоборот, суетливость и беспокойство',
+'Мысли, что вам было бы лучше умереть, или мысли о причинении себе вреда'
+];
+
+var OPTIONS = [
+{ value: 0, label: '0 — Совсем нет' },
+{ value: 1, label: '1 — Несколько дней' },
+{ value: 2, label: '2 — Более половины дней' },
+{ value: 3, label: '3 — Почти каждый день' }
+];
+
+var container = document.getElementById('phq9-questions');
+QUESTIONS.forEach(function (q, i) {
+var qDiv = document.createElement('div');
+var critical = (i === 8);
+qDiv.innerHTML = '<div class="qtitle' + (critical ? ' critical' : '') + '">' + (i + 1) + '. ' + q + (critical ? ' ⚠' : '') + '</div>' +
+'<div class="radio-group">' +
+OPTIONS.map(function (opt) {
+return '<label class="radio-item"><input type="radio" name="phq9-q' + i + '" value="' + opt.value + '"><span>' + opt.label + '</span></label>';
+}).join('') + '</div>';
+container.appendChild(qDiv);
+});
+
+document.querySelectorAll('.radio-item input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+var name = inp.name;
+document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+r.closest('.radio-item').classList.toggle('checked', r.checked);
+});
+});
+});
+
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['phq9'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+} catch (e) { alert('Не удалось скопировать'); }
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+}).catch(function () { fallbackCopy(text, btn); });
+} else { fallbackCopy(text, btn); }
+});
+}
+
+function calcPHQ9() {
+var scores = [];
+var answered = 0;
+for (var i = 0; i < 9; i++) {
+var checked = document.querySelector('input[name="phq9-q' + i + '"]:checked');
+if (checked) { scores.push(parseInt(checked.value)); answered++; }
+else scores.push(null);
+}
+
+var el = document.getElementById('phq9-result');
+
+if (answered < 9) {
+MedCore.showEmpty(el, 'Ответьте на все 9 вопросов (' + answered + '/9)');
+clearSummary();
+return;
+}
+
+var total = scores.reduce(function (a, b) { return a + b; }, 0);
+var item9 = scores[8];
+
+var severity, cls;
+if (total <= 4) { severity = 'Депрессия не выявлена'; cls = 'ok'; }
+else if (total <= 9) { severity = 'Лёгкая депрессия'; cls = 'warn'; }
+else if (total <= 14) { severity = 'Умеренная депрессия'; cls = 'warn'; }
+else if (total <= 19) { severity = 'Депрессия средней тяжести'; cls = 'danger'; }
+else { severity = 'Тяжёлая депрессия'; cls = 'danger'; }
+
+var recs = [];
+if (total <= 4) {
+recs.push('Клинически значимая депрессия не выявлена.');
+recs.push('При сохранении жалоб — повторный скрининг через 2–4 недели, оценка соматических причин (гипотиреоз, анемия, дефицит B12/D).');
+} else if (total <= 9) {
+recs.push('Лёгкая депрессия: тактика выжидательного наблюдения, психообразование, коррекция сна и физической активности.');
+recs.push('Повтор PHQ-9 через 2–4 недели; при сохранении или нарастании симптомов — психотерапия.');
+} else if (total <= 14) {
+recs.push('Умеренная депрессия (порог ≥10 — вероятный большой депрессивный эпизод).');
+recs.push('Рассмотреть психотерапию (КПТ) и/или фармакотерапию с учётом предпочтений пациента и анамнеза.');
+recs.push('Мониторинг: повтор PHQ-9 каждые 4–8 недель; значимый ответ — снижение ≥5 баллов.');
+} else if (total <= 19) {
+recs.push('Депрессия средней тяжести: показаны психотерапия и фармакотерапия (комбинация предпочтительнее монотерапии).');
+recs.push('Консультация психиатра/психотерапевта; мониторинг PHQ-9 каждые 4–8 недель.');
+} else {
+recs.push('Тяжёлая депрессия: необходима срочная консультация психиатра.');
+recs.push('Фармакотерапия + психотерапия; оценка суицидального риска, при необходимости — решение о госпитализации.');
+recs.push('Мониторинг PHQ-9 каждые 2–4 недели до стабилизации.');
+}
+
+// Диагностический алгоритм
+var ge2 = scores.filter(function (s) { return s >= 2; }).length;
+var core = (scores[0] >= 2) || (scores[1] >= 2);
+var diagLine = '';
+if (ge2 >= 5 && core) {
+diagLine = '<div class="banner warn">⚠ Диагностический алгоритм PHQ-9: 5 и более симптомов ≥2 баллов, включая ключевой (ангедония или сниженное настроение) — соответствует критериям большого депрессивного эпизода.</div>';
+} else if (core && ge2 >= 2 && ge2 <= 4) {
+diagLine = '<div class="banner info">ℹ Алгоритм PHQ-9: 2–4 симптома ≥2 баллов при наличии ключевого — возможна малая депрессия/дистимия; уточните клинически.</div>';
+}
+
+// Суицидальный риск
+var suicideBanner = '';
+if (item9 > 0) {
+suicideBanner = '<div class="banner danger">⚠ Пункт 9 положителен (' + item9 + ' балл' + (item9 > 1 ? 'а' : '') + '): мысли о смерти или самоповреждении. Независимо от суммы баллов — немедленная оценка суицидального риска, беседа о безопасности, консультация психиатра.</div>';
+}
+
+var recsHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Рекомендации:</div><ul class="reasons-list">';
+recs.forEach(function (r) { recsHtml += '<li>' + r + '</li>'; });
+recsHtml += '</ul>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="phq9-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + total + '<span class="unit"> из 27</span></div>' +
+'<div class="ref">' + severity + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Симптомов ≥2 баллов: ' + ge2 + ' из 9 · пункт 9 (суицидальные мысли): ' + (item9 > 0 ? 'положителен' : 'отрицателен') + '</div>' +
+recsHtml + diagLine + suicideBanner;
+
+var copyText = 'PHQ-9: ' + total + ' из 27 — ' + severity + '\n' +
+'Симптомов ≥2 баллов: ' + ge2 + ' из 9; пункт 9: ' + (item9 > 0 ? 'положителен (' + item9 + ')' : 'отрицателен') + '\n' +
+'Рекомендации:\n' +
+recs.map(function (r) { return '• ' + r; }).join('\n') +
+(item9 > 0 ? '\n⚠ Требуется немедленная оценка суицидального риска (положительный пункт 9).' : '');
+setupCopyButton(document.getElementById('phq9-copy-btn'), copyText);
+
+if (window.MedCore && window.MedCore.saveToSummary) {
+var summaryText = total + ' из 27 — ' + severity + (item9 > 0 ? ' · суицидальные мысли!' : '');
+MedCore.saveToSummary('phq9', 'PHQ-9', summaryText, '', (item9 > 0 ? 'danger' : cls));
+}
+}
+
+document.getElementById('phq9-calc-btn').addEventListener('click', calcPHQ9);
+
+document.getElementById('phq9-reset-btn').addEventListener('click', function () {
+document.querySelectorAll('#panel-phq9 input[type=radio]').forEach(function (r) {
+r.checked = false;
+r.closest('.radio-item').classList.remove('checked');
+});
+MedCore.showEmpty(document.getElementById('phq9-result'), 'Ответьте на все 9 вопросов и нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
