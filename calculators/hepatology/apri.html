@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APRI — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn { text-decoration: none; }
+.qtitle { font-weight: 700; margin: 16px 0 8px; font-size: .92rem; color: var(--text); }
+.qtitle:first-child { margin-top: 0; }
+.hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.btn { flex: 1 1 200px; padding: 12px 16px; font-size: .95rem; font-weight: 600; border-radius: 10px; border: 1.5px solid transparent; cursor: pointer; transition: background .18s, transform .1s, box-shadow .18s; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 2px 10px rgba(37,99,235,.25); }
+.btn-primary:hover { box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--info); }
+.banner { padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: .9rem; }
+.banner.warn { background: var(--warn-bg); color: var(--warn); border-left: 4px solid var(--warn); }
+.banner.danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+.banner.info { background: var(--info); color: var(--muted); border-left: 4px solid var(--border); }
+.reasons-list { margin: 8px 0; padding-left: 20px; font-size: .88rem; }
+.reasons-list li { margin-bottom: 4px; }
+.copy-result-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; transition: background .18s, color .18s, border-color .18s; padding: 0; z-index: 10; }
+.copy-result-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.copy-result-btn.copied { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>APRI</h1>
+<p class="subtitle">Гастроэнтерология</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html"><span>←</span> На главную</a>
+</div>
+</header>
+<div class="panel active panel-wide-result" id="panel-apri">
+<h2>APRI — AST to Platelet Ratio Index</h2>
+<p class="desc">Неинвазивная оценка фиброза печени по АСТ и тромбоцитам</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="qtitle">Лабораторные данные</div>
+<div class="grid">
+<div class="field">
+<label>АСТ (Ед/л)</label>
+<input type="number" id="apri-ast" step="1" placeholder="Например, 85" data-min="1" data-max="5000">
+<div class="field-error" id="apri-ast-error"></div>
+</div>
+<div class="field">
+<label>ВГН АСТ вашей лаборатории (Ед/л)</label>
+<input type="number" id="apri-uln" step="1" value="40" placeholder="40" data-min="1" data-max="200">
+<div class="field-error" id="apri-uln-error"></div>
+<div class="hint">Верхняя граница нормы АСТ по бланку лаборатории (обычно 35–40 Ед/л)</div>
+</div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="field">
+<label>Тромбоциты (×10⁹/л)</label>
+<input type="number" id="apri-plt" step="1" placeholder="Например, 210" data-min="1" data-max="1500">
+<div class="field-error" id="apri-plt-error"></div>
+<div class="hint">В тысячах: 210 = 210×10⁹/л</div>
+</div>
+</div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="apri-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="apri-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="apri-result" style="position: relative;">
+<span class="empty-msg">Введите АСТ, ВГН АСТ и тромбоциты, нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О формуле, порогах и ограничениях</summary>
+<div class="note-content">
+<p><strong>Формула:</strong> APRI = (АСТ / ВГН АСТ) / тромбоциты (×10⁹/л) × 100.</p>
+<p><strong>Пороги (ВОЗ и общепринятые):</strong></p>
+<p>• <strong>&lt;0.5:</strong> значимый фиброз маловероятен</p>
+<p>• <strong>0.5–1.5:</strong> неопределённая зона — фиброз ни подтвердить, ни исключить</p>
+<p>• <strong>&gt;1.5:</strong> высокая вероятность значимого фиброза (≥F2)</p>
+<p>• <strong>&gt;2.0:</strong> высокая вероятность цирроза (F4)</p>
+<p><strong>Применение:</strong> скрининг и мониторинг фиброза при вирусных гепатитах (особенно HCV), MASLD, алкогольной болезни печени; удобен там, где недоступна эластография.</p>
+<p><strong>Ограничения:</strong> АСТ повышается при повреждении мышц, гемолизе, приёме алкоголя; тромбоциты снижаются при причинах, не связанных с портальной гипертензией (ИТП, дефицит B12/фолатов, спленомегалия иного генеза). Точность ниже, чем у FIB-4 и эластографии, особенно в пожилом возрасте.</p>
+<p><strong>Важно:</strong> в неопределённой зоне и при несогласованных результатах предпочтительна транзиентная эластография (FibroScan).</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['apri'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+} catch (e) { alert('Не удалось скопировать'); }
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+}).catch(function () { fallbackCopy(text, btn); });
+} else { fallbackCopy(text, btn); }
+});
+}
+
+function calcAPRI() {
+var ast = MedCore.num('apri-ast');
+var uln = MedCore.num('apri-uln');
+var plt = MedCore.num('apri-plt');
+var el = document.getElementById('apri-result');
+
+if (!ast || !uln || !plt) {
+MedCore.showEmpty(el, 'Введите АСТ, ВГН АСТ и тромбоциты');
+clearSummary();
+return;
+}
+
+var ratio = ast / uln;
+var apri = (ratio / plt) * 100;
+apri = Math.round(apri * 100) / 100;
+
+var category, cls, recs = [];
+
+if (apri < 0.5) {
+category = 'Значимый фиброз маловероятен';
+cls = 'ok';
+recs.push('APRI <0.5 — значимый фиброз (≥F2) маловероятен.');
+recs.push('Динамическое наблюдение: повтор APRI/FIB-4 через 6–12 мес или по протоколу наблюдения за этиологией.');
+recs.push('Оценка и лечение причины заболевания печени (HCV/HBV, MASLD, алкоголь, лекарства).');
+} else if (apri <= 1.5) {
+category = 'Неопределённая зона';
+cls = 'warn';
+recs.push('APRI 0.5–1.5 — неопределённая зона: значимый фиброз ни подтвердить, ни исключить.');
+recs.push('Дообследование: FIB-4, транзиентная эластография (FibroScan); при дискордантности — биопсия печени.');
+recs.push('Повторить после воздействия на причину (например, после противовирусной терапии HCV).');
+} else if (apri <= 2.0) {
+category = 'Высокая вероятность значимого фиброза (≥F2)';
+cls = 'warn';
+recs.push('APRI >1.5 — высокая вероятность значимого фиброза (≥F2).');
+recs.push('Подтверждение: транзиентная эластография; оценка этиологии и начало терапии.');
+recs.push('Оценка признаков портальной гипертензии: тромбоциты, селезёнка по УЗИ.');
+} else {
+category = 'Высокая вероятность цирроза (F4)';
+cls = 'danger';
+recs.push('APRI >2.0 — высокая вероятность цирроза печени (F4).');
+recs.push('Подтверждение: эластография/визуализация; оценка функции печени по Child-Pugh (есть в сервисе).');
+recs.push('Скрининг осложнений: ЭГДС для выявления варикозных вен; УЗИ + АФП каждые 6 мес для скрининга ГКП.');
+recs.push('Лечение этиологии; направление к гепатологу/гастроэнтерологу для диспансерного наблюдения.');
+}
+
+var recsHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Рекомендации:</div><ul class="reasons-list">';
+recs.forEach(function (r) { recsHtml += '<li>' + r + '</li>'; });
+recsHtml += '</ul>';
+
+var banners = '<div class="banner info">ℹ Расчёт: АСТ ' + ast + ' Ед/л (' + ratio.toFixed(2) + ' × ВГН ' + uln + ') / тромбоциты ' + plt + '×10⁹/л × 100 = ' + apri.toFixed(2) + '. Ограничения: АСТ растёт при повреждении мышц, гемолизе, алкоголе; тромбоциты снижаются и по внепечёночным причинам. В неопределённой зоне предпочтительна эластография.</div>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="apri-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + apri.toFixed(2) + '</div>' +
+'<div class="ref">APRI · ' + category + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">АСТ: ' + ast + ' Ед/л · ВГН АСТ: ' + uln + ' Ед/л · Тромбоциты: ' + plt + '×10⁹/л</div>' +
+recsHtml + banners;
+
+var copyText = 'APRI: ' + apri.toFixed(2) + ' — ' + category + '\n' +
+'АСТ: ' + ast + ' Ед/л (ВГН ' + uln + '), тромбоциты: ' + plt + '×10⁹/л\n' +
+'Рекомендации:\n' +
+recs.map(function (r) { return '• ' + r; }).join('\n');
+setupCopyButton(document.getElementById('apri-copy-btn'), copyText);
+
+if (window.MedCore && window.MedCore.saveToSummary) {
+MedCore.saveToSummary('apri', 'APRI', apri.toFixed(2) + ' — ' + category, '', cls);
+}
+}
+
+document.getElementById('apri-calc-btn').addEventListener('click', calcAPRI);
+
+document.getElementById('apri-reset-btn').addEventListener('click', function () {
+document.getElementById('apri-ast').value = '';
+document.getElementById('apri-uln').value = '40';
+document.getElementById('apri-plt').value = '';
+MedCore.showEmpty(document.getElementById('apri-result'), 'Введите АСТ, ВГН АСТ и тромбоциты, нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
