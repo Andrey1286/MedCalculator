@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUDIT-10 — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn { text-decoration: none; }
+.qtitle { font-weight: 700; margin: 16px 0 8px; font-size: .92rem; color: var(--text); }
+.qtitle:first-child { margin-top: 0; }
+.domain-title { font-weight: 700; margin: 20px 0 10px; font-size: 1rem; color: var(--accent); padding: 8px 12px; background: var(--accent-soft); border-radius: 8px; }
+.domain-title:first-child { margin-top: 0; }
+.hint { font-size: .72rem; color: var(--muted); margin-top: 4px; margin-bottom: 10px; }
+.radio-group { display: grid; gap: 6px; margin-bottom: 10px; }
+.radio-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: border-color .18s, background .18s; font-size: .88rem; }
+.radio-item:hover { border-color: var(--accent); background: var(--info); }
+.radio-item input { margin-top: 3px; accent-color: var(--accent); }
+.radio-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.btn { flex: 1 1 200px; padding: 12px 16px; font-size: .95rem; font-weight: 600; border-radius: 10px; border: 1.5px solid transparent; cursor: pointer; transition: background .18s, transform .1s, box-shadow .18s; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 2px 10px rgba(37,99,235,.25); }
+.btn-primary:hover { box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--info); }
+.banner { padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: .9rem; }
+.banner.warn { background: var(--warn-bg); color: var(--warn); border-left: 4px solid var(--warn); }
+.banner.danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+.banner.info { background: var(--info); color: var(--muted); border-left: 4px solid var(--border); }
+.reasons-list { margin: 8px 0; padding-left: 20px; font-size: .88rem; }
+.reasons-list li { margin-bottom: 4px; }
+.copy-result-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; transition: background .18s, color .18s, border-color .18s; padding: 0; z-index: 10; }
+.copy-result-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.copy-result-btn.copied { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>AUDIT-10</h1>
+<p class="subtitle">Психиатрия</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html"><span>←</span> На главную</a>
+</div>
+</header>
+<div class="panel active panel-wide-result" id="panel-audit10">
+<h2>Опросник AUDIT (10 вопросов, ВОЗ)</h2>
+<p class="desc">Полный скрининг рискованного, вредного потребления алкоголя и вероятной зависимости</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="field">
+<label>Пол пациента</label>
+<select id="a10-sex">
+<option value="">Выберите пол</option>
+<option value="male">Мужской</option>
+<option value="female">Женский</option>
+</select>
+<div class="hint">Для женщин некоторые руководства снижают порог положительного скрининга (≥4–6)</div>
+</div>
+<div id="a10-questions"></div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="a10-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="a10-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="a10-result" style="position: relative;">
+<span class="empty-msg">Выберите пол, ответьте на 10 вопросов и нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О зонах AUDIT и доменах</summary>
+<div class="note-content">
+<p><strong>AUDIT</strong> (ВОЗ) — 10 вопросов, сумма 0–40. Зоны:</p>
+<p>• <strong>0–7 (зона I):</strong> низкий риск</p>
+<p>• <strong>8–15 (зона II):</strong> рискованное потребление — риск вреда при отсутствии явных повреждений</p>
+<p>• <strong>16–19 (зона III):</strong> вредное потребление — уже есть последствия для здоровья/социальной сферы</p>
+<p>• <strong>20–40 (зона IV):</strong> вероятная алкогольная зависимость</p>
+<p><strong>Домены:</strong> вопросы 1–3 — потребление (0–12); вопросы 4–6 — симптомы зависимости (0–12); вопросы 7–10 — вредные последствия (0–16). ≥4 баллов в домене зависимости или вреда — самостоятельный признак соответствующей проблемы независимо от суммы.</p>
+<p><strong>Опасные маркеры:</strong> похмельная доза утром (вопрос 6), травмы из-за алкоголя (вопрос 9), утрата контроля (вопрос 4) — требуют очной оценки даже при умеренной сумме.</p>
+<p><strong>Стандартная доза</strong> ≈ 10 г этанола: ~250 мл пива 5%, ~100 мл вина 12%, ~30 мл крепкого напитка 40%.</p>
+<p><strong>Важно:</strong> при вероятной зависимости не рекомендовать резкое самостоятельное прекращение употребления без медицинского наблюдения (риск абстиненции, делирия). При беременности безопасной дозы алкоголя не существует.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+var OPT_FREQ = [
+{ value: 0, label: 'Никогда' },
+{ value: 1, label: 'Реже раза в месяц' },
+{ value: 2, label: '2–4 раза в месяц' },
+{ value: 3, label: '2–3 раза в неделю' },
+{ value: 4, label: '4 раза в неделю и чаще' }
+];
+var OPT_DRINKS = [
+{ value: 0, label: '1–2 дозы' },
+{ value: 1, label: '3–4 дозы' },
+{ value: 2, label: '5–6 доз' },
+{ value: 3, label: '7–9 доз' },
+{ value: 4, label: '10 доз и более' }
+];
+var OPT_LASTYEAR = [
+{ value: 0, label: 'Никогда' },
+{ value: 1, label: 'Реже раза в месяц' },
+{ value: 2, label: 'Ежемесячно' },
+{ value: 3, label: 'Еженедельно' },
+{ value: 4, label: 'Ежедневно или почти ежедневно' }
+];
+var OPT_HARM = [
+{ value: 0, label: 'Нет' },
+{ value: 2, label: 'Да, но не за последний год' },
+{ value: 4, label: 'Да, за последний год' }
+];
+
+var QUESTIONS = [
+{ domain: 'consume', text: 'Как часто вы употребляете напитки, содержащие алкоголь?', opts: OPT_FREQ },
+{ domain: 'consume', text: 'Сколько стандартных доз алкоголя вы обычно выпиваете в день, когда пьёте?', opts: OPT_DRINKS, hint: 'Стандартная доза ≈ 10 г этанола: ~250 мл пива 5%, ~100 мл вина 12%, ~30 мл крепкого напитка 40%' },
+{ domain: 'consume', text: 'Как часто вы выпиваете 6 и более стандартных доз за один раз?', opts: OPT_LASTYEAR },
+{ domain: 'dependence', text: 'Как часто за последний год вы не могли остановиться, начав пить?', opts: OPT_LASTYEAR },
+{ domain: 'dependence', text: 'Как часто за последний год вы не смогли сделать то, что от вас обычно ожидалось, из-за выпивки?', opts: OPT_LASTYEAR },
+{ domain: 'dependence', text: 'Как часто за последний год вам требовалась доза алкоголя утром, чтобы прийти в себя после обильного питья?', opts: OPT_LASTYEAR },
+{ domain: 'harm', text: 'Как часто за последний год вы испытывали чувство вины или раскаяния после выпивки?', opts: OPT_LASTYEAR },
+{ domain: 'harm', text: 'Как часто за последний год вы не могли вспомнить происходившее накануне из-за выпивки?', opts: OPT_LASTYEAR },
+{ domain: 'harm', text: 'Получали ли вы или кто-то другой травмы из-за вашего употребления алкоголя?', opts: OPT_HARM },
+{ domain: 'harm', text: 'Выражали ли родственники, друзья, врач или другой медработник озабоченность вашим употреблением алкоголя или советовали снизить его?', opts: OPT_HARM }
+];
+
+var DOMAIN_TITLES = {
+consume: 'Домен 1. Потребление алкоголя (вопросы 1–3)',
+dependence: 'Домен 2. Симптомы зависимости (вопросы 4–6)',
+harm: 'Домен 3. Вредные последствия (вопросы 7–10)'
+};
+
+var container = document.getElementById('a10-questions');
+var currentDomain = '';
+QUESTIONS.forEach(function (q, i) {
+if (q.domain !== currentDomain) {
+currentDomain = q.domain;
+var t = document.createElement('div');
+t.className = 'domain-title';
+t.textContent = DOMAIN_TITLES[currentDomain];
+container.appendChild(t);
+}
+var qDiv = document.createElement('div');
+var hint = q.hint ? '<div class="hint">' + q.hint + '</div>' : '';
+qDiv.innerHTML = '<div class="qtitle">' + (i + 1) + '. ' + q.text + '</div>' + hint +
+'<div class="radio-group">' +
+q.opts.map(function (opt) {
+return '<label class="radio-item"><input type="radio" name="a10-q' + i + '" value="' + opt.value + '"><span>' + opt.label + '</span></label>';
+}).join('') + '</div>';
+container.appendChild(qDiv);
+});
+
+document.querySelectorAll('.radio-item input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+var name = inp.name;
+document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+r.closest('.radio-item').classList.toggle('checked', r.checked);
+});
+});
+});
+
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['audit10'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+} catch (e) { alert('Не удалось скопировать'); }
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+}).catch(function () { fallbackCopy(text, btn); });
+} else { fallbackCopy(text, btn); }
+});
+}
+
+function calcAUDIT10() {
+var sex = document.getElementById('a10-sex').value;
+var el = document.getElementById('a10-result');
+
+if (!sex) {
+MedCore.showEmpty(el, 'Выберите пол пациента');
+clearSummary();
+return;
+}
+
+var scores = [];
+for (var i = 0; i < 10; i++) {
+var checked = document.querySelector('input[name="a10-q' + i + '"]:checked');
+if (!checked) {
+MedCore.showEmpty(el, 'Ответьте на все 10 вопросов');
+clearSummary();
+return;
+}
+scores.push(parseInt(checked.value));
+}
+
+var total = scores.reduce(function (a, b) { return a + b; }, 0);
+var consumeSum = scores[0] + scores[1] + scores[2];
+var dependSum = scores[3] + scores[4] + scores[5];
+var harmSum = scores[6] + scores[7] + scores[8] + scores[9];
+
+var zone, cls, recs = [];
+if (total <= 7) {
+zone = 'Низкий риск (зона I)';
+cls = 'ok';
+recs.push('Потребление в пределах низкорисковых или абстиненция.');
+recs.push('Поддерживать низкорисковые пределы: не более 1–2 стандартных доз в день, с безалкогольными днями.');
+recs.push('Повторный скрининг ежегодно или при изменении клинической ситуации.');
+} else if (total <= 15) {
+zone = 'Рискованное потребление (зона II)';
+cls = 'warn';
+recs.push('Краткое вмешательство (brief intervention): обратная связь о баллах и рисках, совет снизить потребление, договорённость о целях.');
+recs.push('Лабораторная оценка: ГГТ, MCV, АСТ/АЛТ; АД, липиды.');
+recs.push('Оценка печени: FIB-4, APRI (есть в сервисе); при отклонениях — УЗИ печени.');
+recs.push('Повторный скрининг через 6–12 мес; при отсутствии ответа на краткое вмешательство — направление к специалисту.');
+} else if (total <= 19) {
+zone = 'Вредное потребление (зона III)';
+cls = 'danger';
+recs.push('Вредное использование: уже есть последствия для здоровья или социальной сферы.');
+recs.push('Расширенное краткое вмешательство и направление к психиатру-наркологу.');
+recs.push('Оценка органов-мишеней: печень (УЗИ, FIB-4/APRI, при подозрении на цирроз — Child-Pugh), сердце, поджелудочная железа, нервная система.');
+recs.push('Лабораторно: ГГТ, MCV, АСТ/АЛТ, билирубин, альбумин; оценка нутритивного статуса (тиамин, фолаты).');
+} else {
+zone = 'Вероятная алкогольная зависимость (зона IV)';
+cls = 'danger';
+recs.push('Направление к психиатру-наркологу для подтверждения диагноза и плана лечения.');
+recs.push('Оценка абстинентного синдрома: не рекомендовать резкое самостоятельное прекращение употребления без медицинского наблюдения (риск абстиненции, делирия).');
+recs.push('Соматическая оценка: печень, поджелудочная железа, сердце, нервная система; лабораторно ГГТ, MCV, электролиты, магний.');
+recs.push('Обсудить варианты терапии: психотерапия, фармакотерапия (налтрексон, акампросат, дисульфирам — по решению специалиста).');
+}
+
+var banners = '';
+if (scores[5] > 0) {
+banners += '<div class="banner danger">⚠ Положительный ответ на вопрос 6 (утренняя доза/похмелье) — маркер абстиненции и зависимости: нужна очная оценка независимо от суммы баллов.</div>';
+}
+if (dependSum >= 4) {
+banners += '<div class="banner danger">⚠ Домен зависимости (вопросы 4–6) ≥4 баллов: симптомы зависимости (утрата контроля, похмельная доза). Оценка толерантности, запоев, абстиненции; направление к наркологу.</div>';
+}
+if (harmSum >= 4) {
+banners += '<div class="banner warn">⚠ Домен вреда (вопросы 7–10) ≥4 баллов: вредные последствия употребления алкоголя — оценка соматических и социальных последствий.</div>';
+}
+if (scores[8] > 0) {
+banners += '<div class="banner warn">⚠ Травмы, связанные с алкоголем (вопрос 9): обсудить безопасность (вождение, работа на высоте), оценить частоту эпизодов.</div>';
+}
+if (sex === 'female' && total >= 4 && total <= 7) {
+banners += '<div class="banner info">ℹ Для женщин часть руководств снижает порог положительного скрининга (≥4–6): даже при «низкой» зоне оцените паттерн потребления и контекст (беременность, лактация, приём препаратов).</div>';
+}
+
+var recsHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Рекомендации:</div><ul class="reasons-list">';
+recs.forEach(function (r) { recsHtml += '<li>' + r + '</li>'; });
+recsHtml += '</ul>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="a10-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + total + '<span class="unit"> из 40</span></div>' +
+'<div class="ref">AUDIT-10 · ' + zone + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Домены: потребление ' + consumeSum + '/12 · зависимость ' + dependSum + '/12 · вред ' + harmSum + '/16</div>' +
+recsHtml + banners;
+
+var copyText = 'AUDIT-10: ' + total + ' из 40 — ' + zone + '\n' +
+'Домены: потребление ' + consumeSum + '/12, зависимость ' + dependSum + '/12, вред ' + harmSum + '/16\n' +
+'Рекомендации:\n' +
+recs.map(function (r) { return '• ' + r; }).join('\n') +
+(banners ? '\nФлаги: ' + (scores[5] > 0 ? 'похмельная доза; ' : '') + (dependSum >= 4 ? 'симптомы зависимости; ' : '') + (harmSum >= 4 ? 'вредные последствия; ' : '') + (scores[8] > 0 ? 'травмы из-за алкоголя' : '') : '');
+setupCopyButton(document.getElementById('a10-copy-btn'), copyText);
+
+if (window.MedCore && window.MedCore.saveToSummary) {
+MedCore.saveToSummary('audit10', 'AUDIT-10', total + ' из 40 — ' + zone, '', cls);
+}
+}
+
+document.getElementById('a10-calc-btn').addEventListener('click', calcAUDIT10);
+
+document.getElementById('a10-reset-btn').addEventListener('click', function () {
+document.getElementById('a10-sex').value = '';
+document.querySelectorAll('#panel-audit10 input[type=radio]').forEach(function (r) {
+r.checked = false;
+r.closest('.radio-item').classList.remove('checked');
+});
+MedCore.showEmpty(document.getElementById('a10-result'), 'Выберите пол, ответьте на 10 вопросов и нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
