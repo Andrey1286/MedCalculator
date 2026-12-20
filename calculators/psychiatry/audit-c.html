@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUDIT-C — медицинские калькуляторы</title>
+<link rel="stylesheet" href="../../assets/css/base.css">
+<script src="../../assets/js/core.js"></script>
+<script src="../../assets/js/bridge.js"></script>
+<style>
+a.file-btn { text-decoration: none; }
+.qtitle { font-weight: 700; margin: 16px 0 8px; font-size: .92rem; color: var(--text); }
+.qtitle:first-child { margin-top: 0; }
+.hint { font-size: .72rem; color: var(--muted); margin-top: 4px; margin-bottom: 10px; }
+.radio-group { display: grid; gap: 6px; margin-bottom: 10px; }
+.radio-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: border-color .18s, background .18s; font-size: .88rem; }
+.radio-item:hover { border-color: var(--accent); background: var(--info); }
+.radio-item input { margin-top: 3px; accent-color: var(--accent); }
+.radio-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.btn { flex: 1 1 200px; padding: 12px 16px; font-size: .95rem; font-weight: 600; border-radius: 10px; border: 1.5px solid transparent; cursor: pointer; transition: background .18s, transform .1s, box-shadow .18s; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 2px 10px rgba(37,99,235,.25); }
+.btn-primary:hover { box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--info); }
+.banner { padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: .9rem; }
+.banner.warn { background: var(--warn-bg); color: var(--warn); border-left: 4px solid var(--warn); }
+.banner.danger { background: var(--danger-bg); color: var(--danger); border-left: 4px solid var(--danger); }
+.banner.info { background: var(--info); color: var(--muted); border-left: 4px solid var(--border); }
+.reasons-list { margin: 8px 0; padding-left: 20px; font-size: .88rem; }
+.reasons-list li { margin-bottom: 4px; }
+.copy-result-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; transition: background .18s, color .18s, border-color .18s; padding: 0; z-index: 10; }
+.copy-result-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.copy-result-btn.copied { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+<div class="wrap">
+<header>
+<div>
+<h1>AUDIT-C</h1>
+<p class="subtitle">Психиатрия</p>
+</div>
+<div class="header-controls">
+<a class="file-btn" href="../../index.html"><span>←</span> На главную</a>
+</div>
+</header>
+<div class="panel active panel-wide-result" id="panel-auditc">
+<h2>Опросник AUDIT-C</h2>
+<p class="desc">Скрининг рискованного потребления алкоголя (Alcohol Use Disorders Identification Test — Consumption)</p>
+<div class="panel-body">
+<div class="panel-fields-col">
+<div class="field">
+<label>Пол пациента</label>
+<select id="ac-sex">
+<option value="">Выберите пол</option>
+<option value="male">Мужской</option>
+<option value="female">Женский</option>
+</select>
+<div class="hint">Пороги положительного скрининга различаются: мужчины ≥4, женщины ≥3</div>
+</div>
+<div id="ac-questions"></div>
+<div class="btn-row">
+<button type="button" class="btn btn-primary" id="ac-calc-btn">Рассчитать</button>
+<button type="button" class="btn btn-secondary" id="ac-reset-btn">Сбросить</button>
+</div>
+</div>
+<div class="panel-result-col">
+<div class="result" id="ac-result" style="position: relative;">
+<span class="empty-msg">Выберите пол, ответьте на 3 вопроса и нажмите «Рассчитать»</span>
+</div>
+</div>
+</div>
+<details class="note">
+<summary>О шкале, порогах и стандартных дозах</summary>
+<div class="note-content">
+<p><strong>AUDIT-C</strong> — сокращённая версия AUDIT (ВОЗ) из 3 вопросов о потреблении алкоголя. Сумма 0–12 баллов.</p>
+<p><strong>Пороги положительного скрининга:</strong> мужчины ≥4 баллов, женщины ≥3 балла — вероятное рискованное/вредное потребление или расстройство употребления алкоголя.</p>
+<p><strong>≥8 баллов</strong> — высокая вероятность расстройства употребления алкоголя (зависимости): показано направление к психиатру-наркологу.</p>
+<p><strong>Нюанс:</strong> если все баллы набраны только за вопрос 1 (частота), а количество и эпизоды интенсивного употребления нулевые — паттерн, вероятно, низкорисковый несмотря на формальный порог; оцените клинически.</p>
+<p><strong>Стандартная доза</strong> ≈ 10 г чистого этанола: ~250 мл пива (5%), ~100 мл вина (12%), ~30 мл крепкого напитка (40%).</p>
+<p><strong>Особые ситуации:</strong> при беременности и грудном вскармливании безопасной дозы алкоголя не существует — любой положительный ответ требует рекомендации полного отказа.</p>
+<p><strong>Тактика при положительном скрининге:</strong> краткое консультирование (brief intervention), полный AUDIT-10 для уточнения, лабораторная оценка (ГГТ, MCV, АСТ/АЛТ), оценка печени (FIB-4, APRI есть в сервисе), повторный скрининг через 6–12 мес.</p>
+</div>
+</details>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+var QUESTIONS = [
+{
+text: 'Как часто вы употребляете напитки, содержащие алкоголь?',
+options: [
+{ value: 0, label: 'Никогда' },
+{ value: 1, label: 'Реже раза в месяц' },
+{ value: 2, label: '2–4 раза в месяц' },
+{ value: 3, label: '2–3 раза в неделю' },
+{ value: 4, label: '4 раза в неделю и чаще' }
+]
+},
+{
+text: 'Сколько стандартных доз алкоголя вы обычно выпиваете в день, когда пьёте?',
+options: [
+{ value: 0, label: '1–2 дозы' },
+{ value: 1, label: '3–4 дозы' },
+{ value: 2, label: '5–6 доз' },
+{ value: 3, label: '7–9 доз' },
+{ value: 4, label: '10 доз и более' }
+]
+},
+{
+text: 'Как часто вы выпиваете 6 и более стандартных доз за один раз?',
+options: [
+{ value: 0, label: 'Никогда' },
+{ value: 1, label: 'Реже раза в месяц' },
+{ value: 2, label: 'Ежемесячно' },
+{ value: 3, label: 'Еженедельно' },
+{ value: 4, label: 'Ежедневно или почти ежедневно' }
+]
+}
+];
+
+var container = document.getElementById('ac-questions');
+QUESTIONS.forEach(function (q, i) {
+var qDiv = document.createElement('div');
+var hint = (i === 1) ? '<div class="hint">Стандартная доза ≈ 10 г этанола: ~250 мл пива 5%, ~100 мл вина 12%, ~30 мл крепкого напитка 40%</div>' : '';
+qDiv.innerHTML = '<div class="qtitle">' + (i + 1) + '. ' + q.text + '</div>' + hint +
+'<div class="radio-group">' +
+q.options.map(function (opt) {
+return '<label class="radio-item"><input type="radio" name="ac-q' + i + '" value="' + opt.value + '"><span>' + opt.label + '</span></label>';
+}).join('') + '</div>';
+container.appendChild(qDiv);
+});
+
+document.querySelectorAll('.radio-item input').forEach(function (inp) {
+inp.addEventListener('change', function () {
+var name = inp.name;
+document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+r.closest('.radio-item').classList.toggle('checked', r.checked);
+});
+});
+});
+
+function clearSummary() {
+try {
+var data = JSON.parse(localStorage.getItem('medcalc-summary')) || {};
+delete data['auditc'];
+localStorage.setItem('medcalc-summary', JSON.stringify(data));
+} catch (e) {}
+}
+
+function fallbackCopy(text, btn) {
+var textarea = document.createElement('textarea');
+textarea.value = text;
+textarea.style.position = 'fixed';
+textarea.style.opacity = '0';
+document.body.appendChild(textarea);
+textarea.select();
+try {
+document.execCommand('copy');
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+} catch (e) { alert('Не удалось скопировать'); }
+document.body.removeChild(textarea);
+}
+
+function setupCopyButton(btn, text) {
+if (!btn) return;
+btn.addEventListener('click', function () {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(function () {
+btn.classList.add('copied');
+btn.textContent = '✓';
+setTimeout(function () { btn.classList.remove('copied'); btn.textContent = '📋'; }, 2000);
+}).catch(function () { fallbackCopy(text, btn); });
+} else { fallbackCopy(text, btn); }
+});
+}
+
+function calcAUDITC() {
+var sex = document.getElementById('ac-sex').value;
+var el = document.getElementById('ac-result');
+
+if (!sex) {
+MedCore.showEmpty(el, 'Выберите пол пациента');
+clearSummary();
+return;
+}
+
+var scores = [];
+for (var i = 0; i < 3; i++) {
+var checked = document.querySelector('input[name="ac-q' + i + '"]:checked');
+if (!checked) {
+MedCore.showEmpty(el, 'Ответьте на все 3 вопроса');
+clearSummary();
+return;
+}
+scores.push(parseInt(checked.value));
+}
+
+var total = scores[0] + scores[1] + scores[2];
+var threshold = (sex === 'male') ? 4 : 3;
+
+var category, cls, recs = [];
+
+if (total === 0) {
+category = 'Абстиненция / рискованное потребление не выявлено';
+cls = 'ok';
+recs.push('Потребления алкоголя нет (или оно минимально и не фиксируется опросником).');
+recs.push('Повторный скрининг по ситуации (профосмотры, изменение состояния здоровья).');
+} else if (total < threshold) {
+category = 'Низкорисковое потребление алкоголя';
+cls = 'ok';
+recs.push('Баллы ниже порога положительного скрининга (' + threshold + ' для пола ' + (sex === 'male' ? 'мужской' : 'женский') + ').');
+recs.push('Рекомендовать удерживаться в низкорисковых пределах: не более 1–2 стандартных доз в день, с безалкогольными днями; не превышать 6 доз за эпизод.');
+recs.push('Повторный скрининг через 12 мес или при изменении клинической ситуации.');
+} else if (total >= 8) {
+category = 'Высокая вероятность расстройства употребления алкоголя';
+cls = 'danger';
+recs.push('AUDIT-C ≥8 — высокая вероятность расстройства употребления алкоголя (зависимости).');
+recs.push('Направление к психиатру-наркологу; оценка синдрома зависимости, абстиненции, запоев.');
+recs.push('Полный AUDIT-10; лабораторная оценка: ГГТ, MCV, АСТ/АЛТ, панкреатические ферменты.');
+recs.push('Оценка органов-мишеней: печень (FIB-4, APRI есть в сервисе), сердце, поджелудочная железа, неврологический статус.');
+} else {
+category = 'Положительный скрининг: рискованное/вредное потребление';
+cls = 'warn';
+recs.push('AUDIT-C ≥ порога (' + threshold + ' для пола ' + (sex === 'male' ? 'мужской' : 'женский') + ') — вероятное рискованное или вредное потребление алкоголя.');
+recs.push('Краткое консультирование (brief intervention): обратная связь о рисках, совет по снижению, договорённость о целях потребления.');
+recs.push('Полный AUDIT-10 для уточнения характера потребления и возможных признаков зависимости.');
+recs.push('Лабораторная оценка: ГГТ, MCV, АСТ/АЛТ; оценка печени (FIB-4, APRI), АД, липиды.');
+recs.push('Повторный скрининг через 6–12 мес; при беременности — рекомендация полного отказа без порогов.');
+}
+
+var banners = '';
+if (total >= threshold && scores[0] > 0 && scores[1] === 0 && scores[2] === 0) {
+banners += '<div class="banner info">ℹ Все баллы набраны только за вопрос 1 (частота): при нулевых количестве и эпизодах интенсивного употребления паттерн, вероятно, низкорисковый несмотря на формальный порог. Оцените клинически и уточните анамнез.</div>';
+}
+if (total >= threshold) {
+banners += '<div class="banner warn">⚠ Положительный скрининг AUDIT-C не является диагнозом: уточните характер потребления полным AUDIT-10 и клинической беседой.</div>';
+}
+
+var recsHtml = '<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Рекомендации:</div><ul class="reasons-list">';
+recs.forEach(function (r) { recsHtml += '<li>' + r + '</li>'; });
+recsHtml += '</ul>';
+
+el.className = 'result ' + cls;
+el.style.position = 'relative';
+el.innerHTML =
+'<button class="copy-result-btn" id="ac-copy-btn" title="Копировать результат">📋</button>' +
+'<div class="value">' + total + '<span class="unit"> из 12</span></div>' +
+'<div class="ref">AUDIT-C · порог ≥' + threshold + ' · ' + category + '</div>' +
+'<div class="ref" style="margin-top: 6px; font-size: .85rem; color: var(--muted);">Ответы: частота ' + scores[0] + ' · дозы ' + scores[1] + ' · эпизоды ≥6 доз ' + scores[2] + ' · пол ' + (sex === 'male' ? 'мужской' : 'женский') + '</div>' +
+recsHtml + banners;
+
+var copyText = 'AUDIT-C: ' + total + ' из 12 (порог ≥' + threshold + ', пол ' + (sex === 'male' ? 'мужской' : 'женский') + ') — ' + category + '\n' +
+'Ответы: частота ' + scores[0] + ', дозы ' + scores[1] + ', эпизоды ≥6 доз ' + scores[2] + '\n' +
+'Рекомендации:\n' +
+recs.map(function (r) { return '• ' + r; }).join('\n');
+setupCopyButton(document.getElementById('ac-copy-btn'), copyText);
+
+if (window.MedCore && window.MedCore.saveToSummary) {
+MedCore.saveToSummary('auditc', 'AUDIT-C', total + ' из 12 — ' + category, '', cls);
+}
+}
+
+document.getElementById('ac-calc-btn').addEventListener('click', calcAUDITC);
+
+document.getElementById('ac-reset-btn').addEventListener('click', function () {
+document.getElementById('ac-sex').value = '';
+document.querySelectorAll('#panel-auditc input[type=radio]').forEach(function (r) {
+r.checked = false;
+r.closest('.radio-item').classList.remove('checked');
+});
+MedCore.showEmpty(document.getElementById('ac-result'), 'Выберите пол, ответьте на 3 вопроса и нажмите «Рассчитать»');
+clearSummary();
+});
+
+MedCore.init();
+});
+</script>
+</body>
+</html>
