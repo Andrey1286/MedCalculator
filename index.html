@@ -236,6 +236,28 @@ display: block; margin-top: 20px; font-size: 10pt; color: #666; text-align: righ
 <script src="assets/js/summary.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+// ===== Переключение темы на главной (инициализируется ПЕРВЫМ,
+// ===== чтобы работать даже при проблемах с каталогом) =====
+(function () {
+var THEME_KEY = 'medcalc-theme';
+var savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+document.body.classList.remove('theme-dark', 'theme-gray');
+if (savedTheme === 'dark') document.body.classList.add('theme-dark');
+else if (savedTheme === 'gray') document.body.classList.add('theme-gray');
+document.querySelectorAll('.theme-btn').forEach(function (btn) {
+btn.classList.toggle('active', btn.dataset.theme === savedTheme);
+btn.addEventListener('click', function () {
+var newTheme = btn.dataset.theme;
+document.body.classList.remove('theme-dark', 'theme-gray');
+if (newTheme === 'dark') document.body.classList.add('theme-dark');
+else if (newTheme === 'gray') document.body.classList.add('theme-gray');
+localStorage.setItem(THEME_KEY, newTheme);
+document.querySelectorAll('.theme-btn').forEach(function (b) { b.classList.remove('active'); });
+btn.classList.add('active');
+});
+});
+})();
+
 if (typeof CATALOG === 'undefined') {
 console.error('CATALOG не загружен! Проверьте файл assets/js/catalog.js');
 return;
@@ -246,9 +268,9 @@ if (!categories[item.category]) categories[item.category] = [];
 categories[item.category].push(item);
 });
 var categoryOrder = [
-  'Общие', 'Эндокринология', 'Кардиология', 'Нефрология',
-  'Гастроэнтерология', 'Гематология', 'Пульмонология / неотложка',
-  'Сомнология', 'Диетология', 'Антикоагулянты', 'Психиатрия/Наркология', 'Гинекология'
+'Общие', 'Эндокринология', 'Кардиология', 'Нефрология',
+'Гастроэнтерология', 'Гематология', 'Пульмонология / неотложка',
+'Сомнология', 'Диетология', 'Антикоагулянты', 'Психиатрия/Наркология', 'Гинекология'
 ];
 var container = document.getElementById('categoriesContainer');
 var allSections = [];
@@ -331,28 +353,6 @@ var dateStr = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru
 panel.setAttribute('data-print-date', dateStr);
 window.print();
 });
-// ===== Переключение темы на главной =====
-(function () {
-var THEME_KEY = 'medcalc-theme';
-var savedTheme = localStorage.getItem(THEME_KEY) || 'light';
-// Применяем сохранённую тему
-document.body.classList.remove('theme-dark', 'theme-gray');
-if (savedTheme === 'dark') document.body.classList.add('theme-dark');
-else if (savedTheme === 'gray') document.body.classList.add('theme-gray');
-// Подсвечиваем активную кнопку
-document.querySelectorAll('.theme-btn').forEach(function (btn) {
-btn.classList.toggle('active', btn.dataset.theme === savedTheme);
-btn.addEventListener('click', function () {
-var newTheme = btn.dataset.theme;
-document.body.classList.remove('theme-dark', 'theme-gray');
-if (newTheme === 'dark') document.body.classList.add('theme-dark');
-else if (newTheme === 'gray') document.body.classList.add('theme-gray');
-localStorage.setItem(THEME_KEY, newTheme);
-document.querySelectorAll('.theme-btn').forEach(function (b) { b.classList.remove('active'); });
-btn.classList.add('active');
-});
-});
-})();
 });
 if ('serviceWorker' in navigator) {
 window.addEventListener('load', function() {
