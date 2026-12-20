@@ -12,7 +12,13 @@
     var style = document.createElement('style');
     style.id = 'theme-switch-styles';
     style.textContent = `
-      .theme-switch { display: flex; gap: 8px; align-items: center; }
+            .theme-switch {
+        display: flex; gap: 8px; align-items: center;
+        background: transparent;
+        border: none;
+        padding: 0;
+        box-shadow: none;
+      }
       .theme-btn {
         width: 40px; height: 40px; border-radius: 50%;
         border: none; cursor: pointer; padding: 0;
