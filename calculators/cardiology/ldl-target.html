@@ -277,7 +277,7 @@ data-min="0"
 data-max="100"
 >
 <div class="field-error" id="ldl-score2-error"></div>
-<div class="hint">Рассчитайте в калькуляторе SCORE2 и введите значение в %</div>
+<div class="hint">Рассчитайте в калькуляторе SCORE2 и введите значение в %. Поле появляется только если нет критериев пунктов 2–4 и не повышены холестерин/АД</div>
 </div>
 <div class="qtitle">6. Дополнительные факторы риска</div>
 <div class="grid">
@@ -348,10 +348,11 @@ var num = parseFloat(val);
 return isNaN(num) ? NaN : num;
 }
 
-// Стилизация чекбоксов
+// Стилизация чекбоксов + пересчёт видимости полей
 document.querySelectorAll('.check input').forEach(function (inp) {
 inp.addEventListener('change', function () {
 inp.closest('.check').classList.toggle('checked', inp.checked);
+updateVisibility();
 });
 });
 
@@ -363,6 +364,21 @@ var TARGETS = [
 { level: 3, name: 'Очень высокий риск', cls: 'danger', target: '< 1,4', advice: 'Интенсивная статинотерапия ± эзетимиб. Снижение ЛПНП ≥50% от исходного. При недостижении цели — ингибиторы PCSK9.' }
 ];
 
+// Проверка автоматических критериев риска (SCORE2 не нужен)
+function hasAutoCriteria() {
+var cvdChecks = ['ldl-mi', 'ldl-angina', 'ldl-revasc', 'ldl-stroke', 'ldl-pad', 'ldl-plaque'];
+var hasCVD = false;
+cvdChecks.forEach(function (id) {
+if (document.getElementById(id).checked) hasCVD = true;
+});
+var kidney = document.getElementById('ldl-kidney').value;
+var dm = document.getElementById('ldl-dm').value;
+var tc = getNum('ldl-tc');
+var ldl = getNum('ldl-ldl');
+var bp = document.getElementById('ldl-bp180').checked;
+return hasCVD || kidney !== 'none' || dm !== 'none' ||
+(!isNaN(tc) && tc >= 8) || (!isNaN(ldl) && ldl >= 4.9) || bp;
+}
 // Динамическое отображение полей
 function updateVisibility() {
 var age = getNum('ldl-age');
@@ -371,7 +387,7 @@ var dm = document.getElementById('ldl-dm').value;
 // Поле SCORE2 показываем при возрасте >= 40
 var score2Field = document.getElementById('ldl-score2-field');
 var score2Title = document.getElementById('ldl-score2-title');
-if (!isNaN(age) && age >= 40) {
+if (!isNaN(age) && age >= 40 && !hasAutoCriteria()) {
 score2Field.style.display = '';
 score2Title.style.display = '';
 } else {
@@ -504,6 +520,10 @@ if (smoking) reasons.push('Курение');
 }
 }
 
+// Пояснение про неприменимость SCORE2
+if (age >= 40 && hasAutoCriteria()) {
+reasons.push('SCORE2 не применён: категория определена по клиническим критериям (при этих состояниях SCORE2 не рассчитывается).');
+}
 // Если категория не определена — низкий риск
 if (level === -1) {
 level = 0;
@@ -575,12 +595,13 @@ clearSummary();
 return;
 }
 
-// Валидация SCORE2 для >= 40
+// Валидация SCORE2 только если нет автоматических критериев
 var score2 = NaN;
-if (age >= 40) {
+var needScore2 = age >= 40 && !hasAutoCriteria();
+if (needScore2) {
 score2 = getNum('ldl-score2');
 if (isNaN(score2) || score2 < 0 || score2 > 100) {
-MedCore.showEmpty(el, 'Введите значение SCORE2 (%) — рассчитайте в калькуляторе SCORE2');
+MedCore.showEmpty(el, 'Нет автоматических критериев риска: введите SCORE2 (%) — рассчитайте в калькуляторе SCORE2');
 clearSummary();
 return;
 }
@@ -642,6 +663,9 @@ MedCore.saveToSummary('ldl-target', 'Целевой ЛПНП', summaryText, '', 
 // Обработчики
 document.getElementById('ldl-age').addEventListener('input', updateVisibility);
 document.getElementById('ldl-dm').addEventListener('change', updateVisibility);
+document.getElementById('ldl-kidney').addEventListener('change', updateVisibility);
+document.getElementById('ldl-tc').addEventListener('input', updateVisibility);
+document.getElementById('ldl-ldl').addEventListener('input', updateVisibility);
 document.getElementById('ldl-calc-btn').addEventListener('click', calcLDLTarget);
 
 document.getElementById('ldl-reset-btn').addEventListener('click', function () {
